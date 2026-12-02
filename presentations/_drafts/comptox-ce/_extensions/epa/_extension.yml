@@ -1,0 +1,28 @@
+title: EPA Office of Water slides
+author: Sean Thimons
+version: 0.2.0
+quarto-required: ">=1.9.38"
+contributes:
+  formats:
+    revealjs:
+      filters:
+        - prism
+        - path: epa.lua
+          at: post-quarto
+      theme: [default, epa.scss]
+      width: 1920
+      height: 1080
+      margin: 0
+      center: false
+      slide-number: c
+      transition: none
+      title-slide-attributes:
+        data-background-image: assets/bg-title.png
+        data-background-size: cover
+    pptx:
+      filters:
+        - prism
+        - path: epa.lua
+          at: post-quarto
+      reference-doc: epa-reference.pptx
+      slide-level: 2

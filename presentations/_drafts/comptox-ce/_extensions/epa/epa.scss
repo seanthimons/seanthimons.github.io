@@ -1,0 +1,349 @@
+/*-- scss:defaults --*/
+// Colors and fonts taken from the EPA Office of Water PowerPoint master
+$epa-green-dark: #00673E;
+$epa-green: #006803;
+$epa-green-light: #47A841;
+$epa-orange: #F26B43;
+$epa-gray: #D9D9D9;
+// Component palette (from the CompTox CE deck)
+$epa-amber: #E7A33E;
+$epa-slate: #A2ACA4;
+$epa-ink: #16242B;
+$epa-muted: #5C707A;
+$epa-panel: #F1F6F1;
+$epa-panel-soft: #EAF1EA;
+$epa-red: #D2553C;
+
+$font-family-sans-serif: Calibri, Carlito, Lato, "Helvetica Neue", Arial, sans-serif;
+$presentation-font-size-root: 40px;
+$presentation-heading-font: $font-family-sans-serif;
+$presentation-heading-color: $epa-green-dark;
+$presentation-heading-font-weight: 700;
+$presentation-h2-font-size: 1.5em;
+$body-color: #222222;
+$link-color: $epa-green;
+$presentation-slide-text-align: left;
+
+/*-- scss:rules --*/
+// Content slides. The master artwork (header band, EPA logo, footer) is set
+// per slide as a reveal.js background by epa.lua: bg-content.png by default,
+// bg-blank.png for {.blank} and section (h1) slides, bg-title.png for
+// {.inverse}. These rules place the text inside that artwork.
+.reveal .slides > section:not(#title-slide),
+.reveal .slides > section > section:not(#title-slide) {
+  height: 1080px !important;
+  width: 1920px;
+  top: 0 !important;
+  padding: 235px 110px 110px 110px !important;
+  box-sizing: border-box;
+}
+// A `# Section` with slides under it becomes a vertical stack; the wrapper is
+// not a slide, so it must not add its own padding.
+.reveal .slides > section.stack:not(#title-slide) {
+  padding: 0 !important;
+}
+
+// reveal.js marks slides with a light background image `.has-light-background`
+// and forces headings to #222; keep EPA green.
+.reveal .slides section.has-light-background {
+  h1, h2, h3, h4 { color: $epa-green-dark; }
+}
+
+// reveal's .r-stretch sizes images from the slide height without this theme's
+// padding and collapses them to 0px; size them from the content area instead.
+.reveal .slides section img.r-stretch,
+.reveal .slides section .r-stretch {
+  height: auto !important;
+  width: auto !important;
+  max-width: 100%;
+  max-height: 620px;
+  display: block;
+  margin: .3em auto 0;
+}
+
+// Slide title sits in the header band, right of the logo wedge
+.reveal .slides section:not(#title-slide) > h2 {
+  position: absolute;
+  top: 52px;
+  left: 520px;
+  right: 60px;
+  height: 145px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  line-height: 1.1;
+}
+
+// Section slides (h1): logo and footer only
+.reveal .slides section.level1:not(#title-slide) h1 {
+  margin-top: 260px;
+  color: $epa-green-dark;
+}
+
+// Slides marked {.inverse}: the green title master, white text
+.reveal .slides section.inverse {
+  color: #ffffff;
+  h2, h3, h4 { color: #ffffff; }
+  a { color: lighten($epa-green-light, 25%); }
+  code { color: lighten($epa-green-light, 30%); background: transparent; }
+}
+
+// Title slide: green master, white centered text
+#title-slide {
+  text-align: center;
+  height: 1080px !important;
+  top: 0 !important;
+  padding-top: 380px !important;
+  .title { color: #ffffff; font-size: 2.2em; text-shadow: 0 2px 6px rgba(0,0,0,.35); }
+  .subtitle { color: lighten($epa-green-light, 20%); font-weight: 700; margin-top: .4em; }
+  .quarto-title-authors { justify-content: center; margin-top: 1.2em; }
+  .quarto-title-author-name { color: #ffffff; font-weight: 700; }
+  .quarto-title-affiliation { color: #ffffff; font-size: .75em; }
+  .date, p { color: #ffffff; font-size: .7em; }
+}
+
+// Footer and slide number line up with the master's green bar
+.reveal .slide-number {
+  background: transparent;
+  color: #ffffff;
+  font-size: 22px;
+  bottom: 14px !important;
+  right: 30px !important;
+}
+.reveal .footer { display: none; }
+
+// Callout-style boxes like the GWPC deck
+.reveal .epa-box {
+  background: rgba(71, 168, 65, .10);
+  border-radius: 10px;
+  padding: .6em .9em;
+}
+.reveal .epa-label {
+  color: $epa-green-dark;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: .6em;
+  letter-spacing: .04em;
+}
+.reveal .accent { color: $epa-orange; }
+
+.reveal ul li::marker { color: $epa-green-light; }
+.reveal table th { border-bottom: 3px solid $epa-green-dark; color: $epa-green-dark; }
+
+// ---------------------------------------------------------------------------
+// Components. Each degrades to plain, editable text in pptx (see AGENTS.md).
+// ---------------------------------------------------------------------------
+
+// Text helpers
+.reveal .small { font-size: .7em; }
+.reveal .smaller { font-size: .55em; }
+.reveal .muted { color: $epa-muted; }
+.reveal .lead { font-size: 1.1em; color: $epa-green-dark; font-weight: 700; }
+.reveal .center { text-align: center; }
+
+// Cards and stat tiles: a grid; --cols comes from the `cols` attribute (epa.lua)
+.reveal .cards,
+.reveal .stats {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: 30px;
+  margin: .2em 0 .6em;
+  align-items: stretch;
+}
+.reveal .card,
+.reveal .stat {
+  background: $epa-panel;
+  border-left: 8px solid $epa-green-dark;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+  padding: 26px 30px;
+  font-size: .66em;
+  line-height: 1.35;
+  color: $epa-ink;
+  min-width: 0;
+  > :first-child { margin-top: 0; }
+  > :last-child { margin-bottom: 0; }
+  // `### Title` inside a card is rewritten to .card-title by epa.lua
+  .card-title, h3, h4 {
+    color: $epa-green-dark;
+    font-size: 1.25em;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0 0 .45em;
+  }
+  p { margin: .35em 0; }
+  ul, ol { margin: .3em 0 .3em 1.1em; padding: 0; }
+  li { margin: .15em 0; }
+  em { color: $epa-green-dark; }
+  table { font-size: .9em; margin: .4em 0; }
+  img { max-width: 100%; }
+}
+.reveal .card.accent { border-left-color: $epa-amber; }
+.reveal .card.plain { box-shadow: none; }
+.reveal .stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.reveal .stat-value {
+  display: block;
+  font-size: 2.6em;
+  font-weight: 700;
+  line-height: 1.05;
+  color: $epa-green-dark;
+  margin-bottom: .2em;
+}
+
+// Small uppercase label, e.g. the DASHBOARD / MODULES / CTX APIs motif
+.reveal .pill {
+  display: inline-block;
+  background: $epa-green-dark;
+  color: #ffffff;
+  border-radius: 999px;
+  padding: .12em .8em;
+  font-size: .75em;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.reveal .pill.amber { background: $epa-amber; color: $epa-ink; }
+
+// Hazard heat map: a table inside `::: heatmap` whose cells are grade spans,
+// e.g. [**H**]{.haz-h}. Colour = grade; bold / plain / italic = source
+// authority. Outside a table the spans are small legend swatches.
+.reveal .haz-vh, .reveal .haz-h, .reveal .haz-m,
+.reveal .haz-l, .reveal .haz-i, .reveal .haz-nd {
+  display: inline-block;
+  min-width: 2.2em;
+  padding: .05em .4em;
+  text-align: center;
+  color: $epa-ink;
+}
+.reveal .haz-vh { background: $epa-red; color: #ffffff; }
+.reveal .haz-h { background: $epa-amber; }
+.reveal .haz-m { background: #F6DDB0; }
+.reveal .haz-l { background: #CFE5CC; }
+.reveal .haz-i { background: $epa-slate; }
+.reveal .haz-nd { background: $epa-panel-soft; color: $epa-muted; }
+.reveal .heatmap {
+  table { border-collapse: separate; border-spacing: 4px; width: 100%; margin: .2em 0; }
+  th, td { border: none; padding: 0; vertical-align: middle; }
+  th { color: $epa-green-dark; padding: 0 .2em .15em; }
+  td:first-child, th:first-child { padding-right: .5em; white-space: nowrap; }
+  td > span { display: block; padding: .3em 0; }
+  em { color: inherit; }
+}
+
+// Numbered steps: an ordered list with green numbered circles
+.reveal .steps > ol {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+  > li {
+    counter-increment: step;
+    position: relative;
+    padding: 0 0 0 2.4em;
+    margin: 0 0 .7em;
+    min-height: 1.7em;
+    font-size: .8em;
+    line-height: 1.35;
+    &::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1.7em;
+      height: 1.7em;
+      border-radius: 50%;
+      background: $epa-green-dark;
+      color: #ffffff;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+}
+// Steps rendered as panels (stack of cards with a numbered badge)
+.reveal .steps.panels > ol > li {
+  background: $epa-panel;
+  border-left: 8px solid $epa-green-dark;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+  padding: .5em .8em .5em 3.2em;
+  &::before { left: .7em; }
+}
+
+// Flow: an ordered list drawn as boxes joined by arrows
+.reveal .flow > ol {
+  list-style: none;
+  display: flex;
+  align-items: stretch;
+  gap: 70px;
+  margin: 1em 0;
+  padding: 0;
+  > li {
+    flex: 1 1 0;
+    position: relative;
+    background: $epa-green-dark;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: .64em;
+    text-align: center;
+    border-radius: 8px;
+    padding: 1.2em .6em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    & + li::before {
+      content: "\2192";
+      position: absolute;
+      left: -70px;
+      width: 70px;
+      text-align: center;
+      color: $epa-muted;
+      font-size: 1.6em;
+    }
+  }
+}
+
+// Ladder: an ordered list drawn as widening bars, narrow/specific first
+.reveal .ladder > ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  > li {
+    color: #ffffff;
+    font-weight: 700;
+    font-size: .55em;
+    text-align: center;
+    padding: .55em 1em;
+    margin: 0;
+    border-radius: 2px;
+    background: $epa-green-dark;
+  }
+  > li:nth-child(1) { width: 40%; }
+  > li:nth-child(2) { width: 52%; }
+  > li:nth-child(3) { width: 64%; background: #2E8B57; }
+  > li:nth-child(4) { width: 76%; background: $epa-amber; }
+  > li:nth-child(5) { width: 88%; background: $epa-red; }
+  > li:nth-child(n+6) { width: 100%; background: $epa-red; }
+}
+
+// Dark console-style code: ```{.r .console}
+.reveal div.sourceCode.console,
+.reveal pre.console {
+  background: #1E1E1E;
+  border: none;
+  border-radius: 4px;
+  code, code span { color: #E6E6E6 !important; }
+}
+.reveal .console pre { margin: 0; }
+
+// Images marked .shadow get the card shadow (screenshots)
+.reveal img.shadow { box-shadow: 0 2px 10px rgba(0, 0, 0, .2); }

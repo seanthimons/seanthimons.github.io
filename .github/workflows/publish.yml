@@ -34,7 +34,8 @@ jobs:
               echo "::error file=$f::R chunks but no _freeze/${f%.qmd}/. Render locally and commit _freeze/."
               missing=1
             fi
-          done < <(git ls-files -- '*.qmd')
+          # Quarto never renders files under `_`-prefixed folders (drafts), so skip them.
+          done < <(git ls-files -- '*.qmd' ':(exclude,glob)**/_*/**')
           exit "$missing"
 
       - name: Setup Quarto

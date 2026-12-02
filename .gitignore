@@ -34,3 +34,8 @@
 
 # Local R credentials.
 /.Renviron
+
+# Local renders of unpublished draft decks (Quarto skips _drafts/ in site renders).
+/presentations/_drafts/*/*.html
+/presentations/_drafts/*/*.pptx
+/presentations/_drafts/*/*_files/
