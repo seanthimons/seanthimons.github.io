@@ -41,15 +41,15 @@ A ground-truth account of structured AI workflows: what they buy, what they cost
 
 ## Selected talks, posters, and panels
 
-- Davis, C., Butler, J., Redman, A., Danforth, C., *Thimons, S*., Jahne, M., Xu, P. “Towards a Transparent Framework for Risk-based Evaluation of Treated Produced Water in the Permian.” SETAC North America 44th Annual Meeting, November 12–16, 2023, Louisville, KY.
+- Davis, C., Butler, J., Redman, A., Danforth, C., *Thimons, S.*, Jahne, M., Xu, P. “Towards a Transparent Framework for Risk-based Evaluation of Treated Produced Water in the Permian.” SETAC North America 44th Annual Meeting, November 12–16, 2023, Louisville, KY.
 
-- Jahne, M., King, D., Kovalcik, K., Donohue, M., Pfaller, S., Helmick, K., Eades, G., Pait, M., Nye, M., *Thimons, S*., and Garland, J. “Water Quality Assessment of AC Condensate for Onsite Collection and Use.” 2023 WateReuse Symposium, March 5–8, 2023, Atlanta, GA.
+- Jahne, M., King, D., Kovalcik, K., Donohue, M., Pfaller, S., Helmick, K., Eades, G., Pait, M., Nye, M., *Thimons, S.*, and Garland, J. “Water Quality Assessment of AC Condensate for Onsite Collection and Use.” 2023 WateReuse Symposium, March 5–8, 2023, Atlanta, GA.
 
-- Schoen, M., Jahne, M., Soller, J., Garland, J., and *Thimons, S*. “Updated Pathogen Log-Reduction Targets for Onsite Non-Potable Water Reuse.” 2023 WateReuse Symposium, March 5–8, 2023, Atlanta, GA.
+- Schoen, M., Jahne, M., Soller, J., Garland, J., and *Thimons, S.* “Updated Pathogen Log-Reduction Targets for Onsite Non-Potable Water Reuse.” 2023 WateReuse Symposium, March 5–8, 2023, Atlanta, GA.
 
-- *Thimons, S*., Danforth, C., Xu, P., Butler, J., and Jahne, M. “[Risk-Based Guidance for Treated Produced Water Reuse — Progress and Opportunities](https://watereuse.org/watereuse-2023-symposium/session-8-risk-based-guidance-for-treated-oil-gas-produced-water-reuse/).” 2023 WateReuse Symposium, March 5–8, 2023, Atlanta, GA.
+- *Thimons, S.*, Danforth, C., Xu, P., Butler, J., and Jahne, M. “[Risk-Based Guidance for Treated Produced Water Reuse — Progress and Opportunities](https://watereuse.org/watereuse-2023-symposium/session-8-risk-based-guidance-for-treated-oil-gas-produced-water-reuse/).” 2023 WateReuse Symposium, March 5–8, 2023, Atlanta, GA.
 
-- Hightower, M., Reible, D., Rosenblum, J., Stringfellow, W., and *Thimons, S*. “Panel on State Produced Water Treatment and Reuse Approaches.” 2023 WateReuse Symposium, March 5–8, 2023.
+- Hightower, M., Reible, D., Rosenblum, J., Stringfellow, W., and *Thimons, S.* “Panel on State Produced Water Treatment and Reuse Approaches.” 2023 WateReuse Symposium, March 5–8, 2023.
 
 - *Thimons, S.* “Development and Implementation of a Quantitative Hazard, Risk, and Toxicological Evaluation Tool (QHRTET) for Regionally Focused Issues.” Annual Meeting of the New Mexico Produced Water Research Consortium, Las Cruces, NM, USA, December 6–7, 2022.
 
