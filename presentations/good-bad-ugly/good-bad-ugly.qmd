@@ -1,8 +1,11 @@
 ---
 title: "The Good, The Bad, and The Ugly"
-subtitle: "Workflows Are Not All You Need"
+subtitle: "Field Notes from an Autonomous Workflow"
 author: "Sean Thimons"
 date: "2026-04-21"
+description: |
+  A field report on Serapeum, GSD, Claude Code, and the difference between
+  prompting an assistant and operating an autonomous development workflow.
 format:
   revealjs:
     embed-resources: true
