@@ -1,0 +1,17 @@
+<%
+// The two newest decks show as cards in #featured-decks; list the rest here.
+const rest = items.slice(2);
+if (rest.length) {
+%>
+```{=html}
+<h2>More decks</h2>
+<table class="table table-sm">
+<thead><tr><th>Date</th><th>Deck</th><th></th></tr></thead>
+<tbody>
+<% for (const item of rest) { %>
+<tr><td><%= item.date %></td><td><a href="<%- item.path %>"><%= item.title %></a></td><td><%= item.subtitle || "" %></td></tr>
+<% } %>
+</tbody>
+</table>
+```
+<% } %>

@@ -3,6 +3,18 @@ title: "Presentations"
 format:
   html:
     body-classes: page-presentations
+listing:
+  - id: featured-decks
+    contents: "*/*.qmd"
+    type: grid
+    sort: "date desc"
+    max-items: 2
+    grid-columns: 2
+    fields: [date, title, subtitle, description]
+  - id: more-decks
+    contents: "*/*.qmd"
+    sort: "date desc"
+    template: more-decks.ejs
 page-layout: full
 title-block-banner: false
 ---
@@ -11,32 +23,10 @@ Public archive of talks that I've given, posters I've presented, and panels I've
 
 ## Featured decks
 
-::: {.grid}
-
-::: {.g-col-12 .g-col-md-6}
-::: {.card}
-### The Good, The Bad, and The Ugly
-
-*Workflows Are Not All You Need*
-
-A field report on Serapeum, GSD, Claude Code, and the difference between prompting an assistant and operating an autonomous development workflow.
-
-[View slides](good-bad-ugly/good-bad-ugly.html){.btn .btn-primary}
-:::
+::: {#featured-decks}
 :::
 
-::: {.g-col-12 .g-col-md-6}
-::: {.card}
-### Triumph, Trouble, Trainwreck
-
-*Workflows Are Not All You Need*
-
-A ground-truth account of structured AI workflows: what they buy, what they cost, and where the guardrails start becoming their own system.
-
-[View slides](triumph-trouble-trainwreck/triumph-trouble-trainwreck.html){.btn .btn-primary}
-:::
-:::
-
+::: {#more-decks}
 :::
 
 ## Selected talks, posters, and panels
