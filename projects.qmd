@@ -31,7 +31,9 @@ Chemical ontology harmonization and entity-resolution toolkit for identifier cro
 [GitHub](https://github.com/seanthimons/concert){.btn .btn-primary}
 :::
 
-::: {.card}
+::: {.card .card-singlehit}
+![](assets/logos/singlehit.png){.project-logo fig-alt="singlehit hex sticker"}
+
 ### singlehit
 
 R package and companion Shiny app for microbial dose–response modeling. Fit and compare models and report uncertainty from the same workflow in R or the app.
