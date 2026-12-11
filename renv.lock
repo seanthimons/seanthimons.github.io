@@ -13,6 +13,89 @@
     ]
   },
   "Packages": {
+    "ComptoxR": {
+      "Package": "ComptoxR",
+      "Version": "4.0.10",
+      "Source": "GitHub",
+      "Title": "Wrappers and Functions for Accessing USEPA CompTox Chemical Dashboard and Other Products",
+      "Authors@R": "person(\"Sean\", \"Thimons\", email = \"thimons.sean@epa.gov\", role = c(\"aut\", \"cre\") )",
+      "Description": "Provides access to the US EPA's CompTox Chemical Dashboard APIs and related products for chemical risk screening and prioritization. The package enables chemical identification and search through multiple identifier types (DTXSID, CAS, SMILES, InChI, names), hazard and safety assessment (including GHS codes, NFPA safety information, cancer, genotoxicity data), bioactivity and toxicity screening from multiple databases (GenRA, TEST, ECOTOX, ToxValDB), chemical properties and molecular descriptors, environmental fate and exposure data, and risk prioritization with regulatory list associations. It supports batch processing for large queries and integrates data from CompTox Chemistry Dashboard, GenRA Engine, Toxicity Estimation Software Tool (TEST), ECOTOX, ToxValDB, and EPI Suite.",
+      "URL": "https://seanthimons.github.io/ComptoxR/, https://github.com/seanthimons/ComptoxR",
+      "BugReports": "https://github.com/seanthimons/ComptoxR/issues",
+      "License": "MIT + file LICENSE",
+      "Language": "en-US",
+      "Depends": [
+        "R (>= 4.1.0)"
+      ],
+      "Imports": [
+        "cli",
+        "curl",
+        "DBI",
+        "dbplyr",
+        "digest",
+        "dplyr (>= 1.1.4)",
+        "duckdb",
+        "glue",
+        "here",
+        "httr2 (>= 1.3.0)",
+        "jsonlite (>= 1.8.8)",
+        "lifecycle",
+        "magick",
+        "magrittr (>= 2.0.3)",
+        "purrr (>= 1.0.2)",
+        "rlang",
+        "scales",
+        "stringr (>= 1.5.1)",
+        "tibble",
+        "tidyr (>= 1.3.1)",
+        "yaml"
+      ],
+      "Encoding": "UTF-8",
+      "LazyData": "true",
+      "Roxygen": "list(markdown = TRUE)",
+      "Suggests": [
+        "arrow",
+        "autonewsmd",
+        "callr",
+        "pROC",
+        "ctxR (>= 1.0)",
+        "fs",
+        "httptest2",
+        "httpuv",
+        "janitor",
+        "knitr",
+        "later",
+        "lubridate",
+        "mockery",
+        "pkgload",
+        "plumber",
+        "promises",
+        "readr",
+        "readxl",
+        "roxygen2",
+        "rmarkdown",
+        "rvest",
+        "testthat (>= 3.0.0)",
+        "vcr",
+        "webchem (>= 1.3.1)",
+        "webmockr",
+        "withr"
+      ],
+      "Config/testthat/edition": "3",
+      "Config/testthat/parallel": "true",
+      "Config/roxygen2/version": "8.1.2",
+      "VignetteBuilder": "knitr",
+      "RemoteType": "github",
+      "RemoteHost": "api.github.com",
+      "RemoteRepo": "ComptoxR",
+      "RemoteUsername": "seanthimons",
+      "RemotePkgRef": "seanthimons/ComptoxR@v4.0.10",
+      "RemoteRef": "v4.0.10",
+      "RemoteSha": "17ef91b33cb9958d82ff60ed0d59179a74f49ef2",
+      "NeedsCompilation": "no",
+      "Author": "Sean Thimons [aut, cre]",
+      "Maintainer": "Sean Thimons <thimons.sean@epa.gov>"
+    },
     "DBI": {
       "Package": "DBI",
       "Version": "1.3.0",
@@ -783,7 +866,7 @@
       "Author": "Roger Bivand [aut, cre] (<https://orcid.org/0000-0003-2392-6140>), Bill Denney [ctb] (<https://orcid.org/0000-0002-5759-428X>), Richard Dunlap [ctb], Diego Hernangómez [ctb] (<https://orcid.org/0000-0001-8457-4658>), Hisaji Ono [ctb], Josiah Parry [ctb] (<https://orcid.org/0000-0001-9910-865X>), Matthieu Stigler [ctb] (<https://orcid.org/0000-0002-6802-4290>)",
       "Maintainer": "Roger Bivand <Roger.Bivand@nhh.no>",
       "Repository": "RSPM",
-      "Built/SystemLibs": "libgfortran 8.5.0-28.el8_10, libquadmath 8.5.0-28.el8_10"
+      "Built/SystemLibs": "libgfortran 8.5.0-29.el8_10, libquadmath 8.5.0-29.el8_10"
     },
     "cli": {
       "Package": "cli",
@@ -831,7 +914,7 @@
       "NeedsCompilation": "yes",
       "Author": "Gábor Csárdi [aut, cre], Hadley Wickham [ctb], Kirill Müller [ctb], Salim Brüggemann [ctb] (ORCID: <https://orcid.org/0000-0002-5329-5987>), Posit Software, PBC [cph, fnd] (ROR: <https://ror.org/03wc8by49>)",
       "Maintainer": "Gábor Csárdi <gabor@posit.co>",
-      "Repository": "https://packagemanager.posit.co/cran/2026-09-11"
+      "Repository": "RSPM"
     },
     "clipr": {
       "Package": "clipr",
@@ -1138,8 +1221,8 @@
       "NeedsCompilation": "yes",
       "Author": "Jeroen Ooms [aut, cre] (ORCID: <https://orcid.org/0000-0002-4035-0289>), Hadley Wickham [ctb], Posit Software, PBC [cph]",
       "Maintainer": "Jeroen Ooms <jeroenooms@gmail.com>",
-      "Repository": "RSPM",
-      "Built/SystemLibs": "cyrus-sasl-lib 2.1.27-6.el8_5, keyutils-libs 1.5.10-9.el8, krb5-libs 1.18.2-34.el8_10, libcom_err 1.45.6-7.el8_10, libidn2 2.2.0-1.el8, libnghttp2 1.33.0-6.el8_10.3, libselinux 2.9-11.el8_10, libunistring 0.9.9-3.el8, libxcrypt 4.1.1-6.el8, openldap 2.4.46-21.el8_10, openssl-libs 1.1.1k-17.el8_10, pcre2 10.32-4.el8_10"
+      "Repository": "https://p3m.dev/cran/2026-11-18",
+      "Built/SystemLibs": "cyrus-sasl-lib 2.1.27-6.el8_5, keyutils-libs 1.5.10-9.el8, krb5-libs 1.18.2-34.el8_10.1, libcom_err 1.45.6-7.el8_10, libidn2 2.2.0-1.el8, libnghttp2 1.33.0-6.el8_10.3, libselinux 2.9-11.el8_10, libunistring 0.9.9-3.el8, libxcrypt 4.1.1-6.el8, openldap 2.4.46-21.el8_10, openssl-libs 1.1.1k-19.el8_10, pcre2 10.32-4.el8_10"
     },
     "data.table": {
       "Package": "data.table",
@@ -1174,7 +1257,7 @@
       "Author": "Tyson Barrett [aut, cre] (ORCID: <https://orcid.org/0000-0002-2137-1391>), Matt Dowle [aut], Arun Srinivasan [aut], Jan Gorecki [aut], Michael Chirico [aut] (ORCID: <https://orcid.org/0000-0003-0787-087X>), Toby Hocking [aut] (ORCID: <https://orcid.org/0000-0002-3146-0865>), Benjamin Schwendinger [aut] (ORCID: <https://orcid.org/0000-0003-3315-8114>), Ivan Krylov [aut] (ORCID: <https://orcid.org/0000-0002-0172-3812>), Pasha Stetsenko [ctb], Tom Short [ctb], Steve Lianoglou [ctb], Eduard Antonyan [ctb], Markus Bonsch [ctb], Hugh Parsonage [ctb], Scott Ritchie [ctb], Kun Ren [ctb], Xianying Tan [ctb], Rick Saporta [ctb], Otto Seiskari [ctb], Xianghui Dong [ctb], Michel Lang [ctb], Watal Iwasaki [ctb], Seth Wenchel [ctb], Karl Broman [ctb], Tobias Schmidt [ctb], David Arenburg [ctb], Ethan Smith [ctb], Francois Cocquemas [ctb], Matthieu Gomez [ctb], Philippe Chataignon [ctb], Nello Blaser [ctb], Dmitry Selivanov [ctb], Andrey Riabushenko [ctb], Cheng Lee [ctb], Declan Groves [ctb], Daniel Possenriede [ctb], Felipe Parages [ctb], Denes Toth [ctb], Mus Yaramaz-David [ctb], Ayappan Perumal [ctb], James Sams [ctb], Martin Morgan [ctb], Michael Quinn [ctb], @javrucebo [ctb] (GitHub user), Marc Halperin [ctb], Roy Storey [ctb], Manish Saraswat [ctb], Morgan Jacob [ctb], Michael Schubmehl [ctb], Davis Vaughan [ctb], Leonardo Silvestri [ctb], Jim Hester [ctb], Anthony Damico [ctb], Sebastian Freundt [ctb], David Simons [ctb], Elliott Sales de Andrade [ctb], Cole Miller [ctb], Jens Peder Meldgaard [ctb], Vaclav Tlapak [ctb], Kevin Ushey [ctb], Dirk Eddelbuettel [ctb], Tony Fischetti [ctb], Ofek Shilon [ctb], Vadim Khotilovich [ctb], Hadley Wickham [ctb], Bennet Becker [ctb], Kyle Haynes [ctb], Boniface Christian Kamgang [ctb], Olivier Delmarcell [ctb], Josh O'Brien [ctb], Dereck Mezquita [ctb] (ORCID: <https://orcid.org/0000-0002-9307-6762>), Michael Czekanski [ctb], Dmitry Shemetov [ctb], Nitish Jha [ctb], Joshua Wu [ctb], Iago Giné-Vázquez [ctb], Anirban Chetia [ctb], Doris Amoakohene [ctb], Angel Feliz [ctb], Michael Young [ctb], Mark Seeto [ctb], Philippe Grosjean [ctb], Vincent Runge [ctb], Christian Wia [ctb], Elise Maigné [ctb], Vincent Rocher [ctb], Vijay Lulla [ctb], Aljaž Sluga [ctb], Bill Evans [ctb], Reino Bruner [ctb], @badasahog [ctb] (GitHub user), Vinit Thakur [ctb], Mukul Kumar [ctb], Ildikó Czeller [ctb], Manmita Das [ctb], Tarun Thammisetty [ctb], Marco Colombo [ctb] (ORCID: <https://orcid.org/0000-0001-6672-0623>), Tim Taylor [ctb] (ORCID: <https://orcid.org/0000-0002-8587-7113>)",
       "Maintainer": "Tyson Barrett <t.barrett88@gmail.com>",
       "Repository": "RSPM",
-      "Built/SystemLibs": "libgomp 8.5.0-28.el8_10"
+      "Built/SystemLibs": "libgomp 8.5.0-29.el8_10"
     },
     "dataRetrieval": {
       "Package": "dataRetrieval",
@@ -1356,7 +1439,7 @@
       "NeedsCompilation": "yes",
       "Repository": "RSPM",
       "Encoding": "UTF-8",
-      "Built/SystemLibs": "libgfortran 8.5.0-28.el8_10, libquadmath 8.5.0-28.el8_10"
+      "Built/SystemLibs": "libgfortran 8.5.0-29.el8_10, libquadmath 8.5.0-29.el8_10"
     },
     "digest": {
       "Package": "digest",
@@ -1536,6 +1619,58 @@
       "Author": "Hadley Wickham [cre, aut], Maximilian Girlich [aut], Mark Fairbanks [aut], Ryan Dickerson [aut], Posit Software, PBC [cph, fnd]",
       "Maintainer": "Hadley Wickham <hadley@posit.co>",
       "Repository": "RSPM"
+    },
+    "duckdb": {
+      "Package": "duckdb",
+      "Version": "2.0.1",
+      "Source": "Repository",
+      "Title": "DBI Package for the DuckDB Database Management System",
+      "Config/duckdb/upstream": "8d78114e90a53823803660bf821f6073ac87da8c",
+      "Authors@R": "c( person(\"Hannes\", \"Mühleisen\", , \"hannes@cwi.nl\", role = \"aut\", comment = c(ORCID = \"0000-0001-8552-0029\")), person(\"Mark\", \"Raasveldt\", , \"mark.raasveldt@cwi.nl\", role = \"aut\", comment = c(ORCID = \"0000-0001-5005-6844\")), person(\"Kirill\", \"Müller\", , \"kirill@cynkra.com\", role = \"cre\", comment = c(ORCID = \"0000-0002-1416-3412\")), person(\"Stichting DuckDB Foundation\", role = \"cph\"), person(\"Apache Software Foundation\", role = \"cph\"), person(\"PostgreSQL Global Development Group\", role = \"cph\"), person(\"The Regents of the University of California\", role = \"cph\"), person(\"Cameron Desrochers\", role = \"cph\"), person(\"Victor Zverovich\", role = \"cph\"), person(\"RAD Game Tools\", role = \"cph\"), person(\"Valve Software\", role = \"cph\"), person(\"Rich Geldreich\", role = \"cph\"), person(\"Tenacious Software LLC\", role = \"cph\"), person(\"The RE2 Authors\", role = \"cph\"), person(\"Google Inc.\", role = \"cph\"), person(\"Facebook Inc.\", role = \"cph\"), person(\"Steven G. Johnson\", role = \"cph\"), person(\"Jiahao Chen\", role = \"cph\"), person(\"Tony Kelman\", role = \"cph\"), person(\"Jonas Fonseca\", role = \"cph\"), person(\"Lukas Fittl\", role = \"cph\"), person(\"Salvatore Sanfilippo\", role = \"cph\"), person(\"Art.sy, Inc.\", role = \"cph\"), person(\"Oran Agra\", role = \"cph\"), person(\"Redis Labs, Inc.\", role = \"cph\"), person(\"Melissa O'Neill\", role = \"cph\"), person(\"PCG Project contributors\", role = \"cph\") )",
+      "Description": "The DuckDB project is an embedded analytical data management system with support for the Structured Query Language (SQL). This package includes all of DuckDB and an R Database Interface (DBI) connector.",
+      "License": "MIT + file LICENSE",
+      "URL": "https://r.duckdb.org/, https://github.com/duckdb/duckdb-r",
+      "BugReports": "https://github.com/duckdb/duckdb-r/issues",
+      "Depends": [
+        "DBI",
+        "R (>= 4.2.0)"
+      ],
+      "Imports": [
+        "methods",
+        "utils"
+      ],
+      "Suggests": [
+        "adbcdrivermanager",
+        "arrow (>= 13.0.0)",
+        "bit64",
+        "callr",
+        "clock",
+        "DBItest",
+        "dbplyr (>= 2.6.0)",
+        "dplyr",
+        "hms",
+        "nanoarrow",
+        "rlang",
+        "sf",
+        "testthat (>= 3.0.0)",
+        "tibble",
+        "vctrs",
+        "wk",
+        "withr"
+      ],
+      "Biarch": "true",
+      "Config/build/compilation-database": "false",
+      "Config/build/never-clean": "true",
+      "Config/comment/compilation-database": "Generate manually with pkgload:::generate_db() for faster pkgload::load_all()",
+      "Config/gha/extra-packages": "adbcdrivermanager=?ignore-unavailable&ignore-build-errors, arrow=?ignore-build-errors",
+      "Config/comment/gha/extra-packages": "arrow does not compile against Rtools45, and the aarch64 Windows runner has no binary to install instead. adbcdrivermanager needs ignore-unavailable as well, and needs it on every runner: CRAN archived it, and pak is called with dependencies = \"all\", which resolves Enhances too, so the package is in the plan and resolves to nothing. ignore-build-errors does not cover that -- it demotes a failed build, not a failed lookup. ignore-build-errors stays for the day it returns to CRAN and Rtools45 has to build it again. Explained in handbook/operations/ci/matrix/README.md.",
+      "Config/testthat/edition": "3",
+      "Encoding": "UTF-8",
+      "Config/roxygen2/version": "8.1.1.9000",
+      "NeedsCompilation": "yes",
+      "Author": "Hannes Mühleisen [aut] (ORCID: <https://orcid.org/0000-0001-8552-0029>), Mark Raasveldt [aut] (ORCID: <https://orcid.org/0000-0001-5005-6844>), Kirill Müller [cre] (ORCID: <https://orcid.org/0000-0002-1416-3412>), Stichting DuckDB Foundation [cph], Apache Software Foundation [cph], PostgreSQL Global Development Group [cph], The Regents of the University of California [cph], Cameron Desrochers [cph], Victor Zverovich [cph], RAD Game Tools [cph], Valve Software [cph], Rich Geldreich [cph], Tenacious Software LLC [cph], The RE2 Authors [cph], Google Inc. [cph], Facebook Inc. [cph], Steven G. Johnson [cph], Jiahao Chen [cph], Tony Kelman [cph], Jonas Fonseca [cph], Lukas Fittl [cph], Salvatore Sanfilippo [cph], Art.sy, Inc. [cph], Oran Agra [cph], Redis Labs, Inc. [cph], Melissa O'Neill [cph], PCG Project contributors [cph]",
+      "Maintainer": "Kirill Müller <kirill@cynkra.com>",
+      "Repository": "CRAN"
     },
     "e1071": {
       "Package": "e1071",
@@ -2091,7 +2226,7 @@
       "Collate": "'aaa.R' 'shape.R' 'arc_bar.R' 'arc.R' 'autodensity.R' 'autohistogram.R' 'autopoint.R' 'bezier.R' 'bspline.R' 'bspline_closed.R' 'circle.R' 'concaveman.R' 'cpp11.R' 'diagonal.R' 'diagonal_wide.R' 'ellipse.R' 'errorbar.R' 'facet_grid_paginate.R' 'facet_matrix.R' 'facet_row.R' 'facet_stereo.R' 'facet_wrap_paginate.R' 'facet_zoom.R' 'ggforce-package.R' 'ggproto-classes.R' 'interpolate.R' 'labeller.R' 'link.R' 'mark_circle.R' 'mark_ellipse.R' 'mark_hull.R' 'mark_label.R' 'mark_rect.R' 'parallel_sets.R' 'position-jitternormal.R' 'position_auto.R' 'position_floatstack.R' 'regon.R' 'scale-depth.R' 'scale-unit.R' 'sina.R' 'spiro.R' 'themes.R' 'trans.R' 'trans_linear.R' 'utilities.R' 'voronoi.R' 'zzz.R'",
       "NeedsCompilation": "yes",
       "Author": "Thomas Lin Pedersen [cre, aut] (ORCID: <https://orcid.org/0000-0002-5147-4711>), RStudio [cph]",
-      "Repository": "RSPM"
+      "Repository": "https://p3m.dev/cran/2026-11-18"
     },
     "ggnewscale": {
       "Package": "ggnewscale",
@@ -2190,7 +2325,7 @@
       "NeedsCompilation": "no",
       "Author": "Hadley Wickham [aut] (ORCID: <https://orcid.org/0000-0003-4757-117X>), Winston Chang [aut] (ORCID: <https://orcid.org/0000-0002-1576-2126>), Lionel Henry [aut], Thomas Lin Pedersen [aut, cre] (ORCID: <https://orcid.org/0000-0002-5147-4711>), Kohske Takahashi [aut], Claus Wilke [aut] (ORCID: <https://orcid.org/0000-0002-7470-9261>), Kara Woo [aut] (ORCID: <https://orcid.org/0000-0002-5125-4188>), Hiroaki Yutani [aut] (ORCID: <https://orcid.org/0000-0002-3385-7233>), Dewey Dunnington [aut] (ORCID: <https://orcid.org/0000-0002-9415-4582>), Teun van den Brand [aut] (ORCID: <https://orcid.org/0000-0002-9335-7468>), Posit, PBC [cph, fnd] (ROR: <https://ror.org/03wc8by49>)",
       "Maintainer": "Thomas Lin Pedersen <thomas.pedersen@posit.co>",
-      "Repository": "RSPM"
+      "Repository": "https://p3m.dev/cran/2026-11-18"
     },
     "ggrepel": {
       "Package": "ggrepel",
@@ -2671,7 +2806,7 @@
       "NeedsCompilation": "yes",
       "Author": "Hadley Wickham [aut, cre], Evan Miller [aut, cph] (Author of included ReadStat code), Danny Smith [aut], Posit Software, PBC [cph, fnd]",
       "Maintainer": "Hadley Wickham <hadley@posit.co>",
-      "Repository": "RSPM"
+      "Repository": "https://p3m.dev/cran/2026-11-18"
     },
     "here": {
       "Package": "here",
@@ -3188,7 +3323,7 @@
       "URL": "https://www.rforge.net/jpeg/",
       "BugReports": "https://github.com/s-u/jpeg/issues",
       "NeedsCompilation": "yes",
-      "Repository": "RSPM",
+      "Repository": "https://p3m.dev/cran/2026-11-18",
       "Encoding": "UTF-8",
       "Built/SystemLibs": "libjpeg-turbo 1.5.3-14.el8_10"
     },
@@ -3277,7 +3412,7 @@
       "Encoding": "UTF-8",
       "NeedsCompilation": "yes",
       "Author": "Jeroen Ooms [aut, cre] (<https://orcid.org/0000-0002-4035-0289>), Duncan Temple Lang [ctb], Lloyd Hilaiel [cph] (author of bundled libyajl)",
-      "Repository": "https://packagemanager.posit.co/cran/2026-09-11"
+      "Repository": "RSPM"
     },
     "khroma": {
       "Package": "khroma",
@@ -3594,6 +3729,54 @@
       "Author": "Vitalie Spinu [aut, cre], Garrett Grolemund [aut], Hadley Wickham [aut], Davis Vaughan [ctb], Ian Lyttle [ctb], Imanuel Costigan [ctb], Jason Law [ctb], Doug Mitarotonda [ctb], Joseph Larmarange [ctb], Jonathan Boiser [ctb], Chel Hee Lee [ctb]",
       "Repository": "RSPM"
     },
+    "magick": {
+      "Package": "magick",
+      "Version": "2.9.1",
+      "Source": "Repository",
+      "Type": "Package",
+      "Title": "Advanced Graphics and Image-Processing in R",
+      "Authors@R": "person(\"Jeroen\", \"Ooms\", role = c(\"aut\", \"cre\"), email = \"jeroenooms@gmail.com\", comment = c(ORCID = \"0000-0002-4035-0289\"))",
+      "Description": "Bindings to 'ImageMagick': the most comprehensive open-source image processing library available. Supports many common formats (png, jpeg, tiff, pdf, etc) and manipulations (rotate, scale, crop, trim, flip, blur, etc). All operations are vectorized via the Magick++ STL meaning they operate either on a single frame or a series of frames for working with layers, collages, or animation. In RStudio images are automatically previewed when printed to the console, resulting in an interactive editing environment. Also includes a graphics device for creating drawing onto images using pixel coordinates.",
+      "License": "MIT + file LICENSE",
+      "URL": "https://docs.ropensci.org/magick/ https://ropensci.r-universe.dev/magick",
+      "BugReports": "https://github.com/ropensci/magick/issues",
+      "SystemRequirements": "ImageMagick++: ImageMagick-c++-devel (rpm) or libmagick++-dev (deb)",
+      "VignetteBuilder": "knitr",
+      "Depends": [
+        "R (>= 4.1.0)"
+      ],
+      "Imports": [
+        "Rcpp (>= 0.12.12)",
+        "magrittr",
+        "curl"
+      ],
+      "LinkingTo": [
+        "Rcpp"
+      ],
+      "Suggests": [
+        "av",
+        "spelling",
+        "jsonlite",
+        "methods",
+        "knitr",
+        "rmarkdown",
+        "rsvg",
+        "webp",
+        "pdftools",
+        "ggplot2",
+        "gapminder",
+        "IRdisplay",
+        "tesseract",
+        "gifski"
+      ],
+      "Encoding": "UTF-8",
+      "RoxygenNote": "7.3.3",
+      "Language": "en-US",
+      "NeedsCompilation": "yes",
+      "Author": "Jeroen Ooms [aut, cre] (ORCID: <https://orcid.org/0000-0002-4035-0289>)",
+      "Maintainer": "Jeroen Ooms <jeroenooms@gmail.com>",
+      "Repository": "CRAN"
+    },
     "magrittr": {
       "Package": "magrittr",
       "Version": "2.0.5",
@@ -3846,8 +4029,8 @@
       "NeedsCompilation": "yes",
       "Author": "Jeroen Ooms [aut, cre] (ORCID: <https://orcid.org/0000-0002-4035-0289>), Oliver Keyes [ctb]",
       "Maintainer": "Jeroen Ooms <jeroenooms@gmail.com>",
-      "Repository": "RSPM",
-      "Built/SystemLibs": "openssl-libs 1.1.1k-18.el8_10"
+      "Repository": "https://p3m.dev/cran/2026-11-18",
+      "Built/SystemLibs": "openssl-libs 1.1.1k-19.el8_10"
     },
     "otel": {
       "Package": "otel",
@@ -3940,7 +4123,8 @@
       "NeedsCompilation": "yes",
       "Author": "Gábor Csárdi [aut, cre], Jim Hester [aut], Posit Software, PBC [cph, fnd] (ROR: <https://ror.org/03wc8by49>), Winston Chang [ctb] (R6, callr, processx), Ascent Digital Services [cph, fnd] (callr, processx), Hadley Wickham [ctb, cph] (cli, curl, pkgbuild, yaml), Jeroen Ooms [ctb] (curl, jsonlite), Maëlle Salmon [ctb] (desc, pkgsearch), Duncan Temple Lang [ctb] (jsonlite), Lloyd Hilaiel [cph] (jsonlite), Alec Wong [ctb] (keyring), Michel Berkelaar and lpSolve authors [ctb] (lpSolve), R Consortium [fnd] (pkgsearch), Jay Loden [ctb] (ps), Dave Daeschler [ctb] (ps), Giampaolo Rodola [ctb] (ps), Shawn Garbett [ctb] (yaml), Jeremy Stephens [ctb] (yaml), Kirill Simonov [ctb] (yaml), Yihui Xie [ctb] (yaml), Zhuoer Dong [ctb] (yaml), Jeffrey Horner [ctb] (yaml), Will Beasley [ctb] (yaml), Brendan O'Connor [ctb] (yaml), Gregory Warnes [ctb] (yaml), Michael Quinn [ctb] (yaml), Zhian Kamvar [ctb] (yaml), Charlie Gao [ctb] (yaml), Kuba Podgórski [ctb] (zip), Rich Geldreich [ctb] (zip)",
       "Maintainer": "Gábor Csárdi <csardi.gabor@gmail.com>",
-      "Repository": "CRAN"
+      "Repository": "RSPM",
+      "Built/SystemLibs": "cyrus-sasl-lib 2.1.27-6.el8_5, keyutils-libs 1.5.10-9.el8, krb5-libs 1.18.2-34.el8_10, libcom_err 1.45.6-7.el8_10, libidn2 2.2.0-1.el8, libnghttp2 1.33.0-6.el8_10.3, libselinux 2.9-11.el8_10, libunistring 0.9.9-3.el8, libxcrypt 4.1.1-6.el8, openldap 2.4.46-21.el8_10, openssl-libs 1.1.1k-17.el8_10, pcre2 10.32-3.el8_6"
     },
     "paletteer": {
       "Package": "paletteer",
@@ -4250,7 +4434,7 @@
       "NeedsCompilation": "yes",
       "Author": "Gábor Csárdi [aut, cre, cph] (ORCID: <https://orcid.org/0000-0001-7098-9676>), Winston Chang [aut], Posit Software, PBC [cph, fnd] (ROR: <https://ror.org/03wc8by49>), Ascent Digital Services [cph, fnd]",
       "Maintainer": "Gábor Csárdi <csardi.gabor@gmail.com>",
-      "Repository": "RSPM"
+      "Repository": "https://p3m.dev/cran/2026-11-18"
     },
     "progress": {
       "Package": "progress",
@@ -4464,7 +4648,7 @@
       "NeedsCompilation": "yes",
       "Repository": "RSPM",
       "Encoding": "UTF-8",
-      "Built/SystemLibs": "libgfortran 8.5.0-28.el8_10, libquadmath 8.5.0-28.el8_10, openblas-threads 0.3.15-6.el8"
+      "Built/SystemLibs": "libgfortran 8.5.0-29.el8_10, libquadmath 8.5.0-29.el8_10, openblas-threads 0.3.15-6.el8"
     },
     "ragg": {
       "Package": "ragg",
@@ -4501,7 +4685,7 @@
       "SystemRequirements": "freetype2, libpng, libtiff, libjpeg, libwebp, libwebpmux",
       "NeedsCompilation": "yes",
       "Author": "Thomas Lin Pedersen [cre, aut] (ORCID: <https://orcid.org/0000-0002-5147-4711>), Maxim Shemanarev [aut, cph] (Author of AGG), Tony Juricic [ctb, cph] (Contributor to AGG), Milan Marusinec [ctb, cph] (Contributor to AGG), Spencer Garrett [ctb] (Contributor to AGG), Posit Software, PBC [cph, fnd] (ROR: <https://ror.org/03wc8by49>)",
-      "Repository": "RSPM",
+      "Repository": "https://p3m.dev/cran/2026-11-18",
       "Built/SystemLibs": "bzip2-libs 1.0.6-28.el8_10, freetype 2.9.1-10.el8_10, jbigkit-libs 2.1-14.el8, libjpeg-turbo 1.5.3-14.el8_10, libpng 1.6.34-11.el8_10, libtiff 4.0.9-39.el8_10, libwebp 1.0.0-11.el8_10"
     },
     "rapidjsonr": {
@@ -4937,7 +5121,7 @@
       "NeedsCompilation": "yes",
       "Author": "Jean-Romain Roussel [aut, cre, cph], Florian De Boissieu [ctb] (Enable the support of .lax file and extra byte attributes), Martin Isenburg [cph] (Is the author of the LASlib and LASzip libraries), rapidlasso GmbH [cph] (For COPC code written after Martin Isenburg passed away.), Alexey Grigoryev [ctb, cph] (Implemented remote access to file through gdal virtual file system in LASlib), David Auty [ctb] (Reviewed the documentation), Pierrick Marie [ctb] (Helped to compile LASlib code in R), Tiago de Conto [ctb] (Implemented the -thin_with_voxel filter method)",
       "Maintainer": "Jean-Romain Roussel <info@r-lidar.com>",
-      "Repository": "RSPM",
+      "Repository": "https://p3m.dev/cran/2026-11-18",
       "Built/SystemLibs": "SFCGAL-libs 1.4.1-13.rhel8, SuperLU 5.2.0-7.el8, armadillo 12.6.6-1.el8, arpack 3.7.0-1.el8, atlas 3.10.3-8.el8.1, blas 3.8.0-9.el8_10, boost-atomic 1.66.0-13.el8, boost-chrono 1.66.0-13.el8, boost-date-time 1.66.0-13.el8, boost-serialization 1.66.0-13.el8, boost-system 1.66.0-13.el8, boost-thread 1.66.0-13.el8, brotli 1.0.6-4.el8_10, bzip2-libs 1.0.6-28.el8_10, cfitsio 3.47-1.el8, cyrus-sasl-lib 2.1.27-6.el8_5, expat 2.5.0-2.el8_10, fontconfig 2.13.1-4.el8, freetype 2.9.1-10.el8_10, freexl 1.0.6-4.el8, gdal38-libs 3.8.5-8PGDG.rhel8, geos314 3.14.1-1PGDG.rhel8, giflib 5.1.4-5.el8_10, gmp 6.1.2-12.el8, gmp-c++ 6.1.2-12.el8, hdf 4.2.14-5.el8, hdf5 1.10.5-4.el8, jbigkit-libs 2.1-14.el8, json-c 0.13.1-3.el8, keyutils-libs 1.5.10-9.el8, krb5-libs 1.18.2-34.el8_10, lapack 3.8.0-9.el8_10, lcms2 2.9-2.el8, libaec 1.0.2-3.el8, libarrow 8.0.1-3.el8, libbsd 0.12.2-1.el8, libcom_err 1.45.6-7.el8_10, libcurl-minimal 7.61.1-34.el8_10.13, libdeflate 1.9-3.el8, libgeotiff17 1.7.3-2PGDG.rhel8, libgfortran 8.5.0-28.el8_10, libgomp 8.5.0-28.el8_10, libgta 1.2.1-1.el8, libjpeg-turbo 1.5.3-14.el8_10, libkml 1.3.0-24.el8, libmd 1.2.0-1.el8, libnghttp2 1.33.0-6.el8_10.3, libpng 1.6.34-11.el8_10, libpq5 18.4-1PGDG.rhel8.10, libqhull_r 2015.2-5.el8, libquadmath 8.5.0-28.el8_10, librttopo 1.1.0-2.rhel8, libselinux 2.9-11.el8_10, libspatialite50 5.1.0-15PGDG.rhel8.10, libtiff 4.0.9-38.el8_10, libtirpc 1.1.4-12.el8_10, libtool-ltdl 2.4.6-25.el8, libuuid 2.32.1-48.el8_10, libwebp 1.0.0-11.el8_10, libxcrypt 4.1.1-6.el8, libxml2 2.9.7-21.el8_10.7, libzstd 1.4.4-1.el8, lz4-libs 1.8.3-5.el8_10, mariadb-connector-c 3.1.11-2.el8_3, minizip 2.8.9-2.el8, mpfr 3.1.6-1.el8, netcdf 4.7.0-3.el8, nspr 4.36.0-2.el8_10, nss 3.112.0-8.el8_10, nss-util 3.112.0-8.el8_10, openblas-openmp 0.3.15-6.el8, openblas-threads 0.3.15-6.el8, openjpeg2 2.4.0-5.el8, openldap 2.4.46-21.el8_10, openssl-libs 1.1.1k-17.el8_10, pcre2 10.32-3.el8_6, pgdg-poppler 20.11.0-3.rhel8, proj96 9.6.2-1PGDG.rhel8, re2 20190801-17.el8, snappy 1.1.8-3.el8, sqlite-libs 3.26.0-21.el8_10, unixODBC 2.3.7-2.el8_10, uriparser 1.0.2-1.el8, xerces-c 3.2.5-1.el8, xz-libs 5.2.4-4.el8_6"
     },
     "rmarkdown": {
@@ -5144,7 +5328,7 @@
       "Author": "Dewey Dunnington [aut] (ORCID: <https://orcid.org/0000-0002-9415-4582>), Edzer Pebesma [aut, cre] (ORCID: <https://orcid.org/0000-0001-8049-7069>), Ege Rubak [aut], Jeroen Ooms [ctb] (configure script), Google, Inc. [cph] (Original s2geometry.io source code)",
       "Maintainer": "Edzer Pebesma <edzer.pebesma@uni-muenster.de>",
       "Repository": "RSPM",
-      "Built/SystemLibs": "openssl-libs 1.1.1k-17.el8_10"
+      "Built/SystemLibs": "openssl-libs 1.1.1k-19.el8_10"
     },
     "sass": {
       "Package": "sass",
@@ -5180,7 +5364,7 @@
       "NeedsCompilation": "yes",
       "Author": "Joe Cheng [aut], Timothy Mastny [aut], Richard Iannone [aut] (<https://orcid.org/0000-0003-3925-190X>), Barret Schloerke [aut] (<https://orcid.org/0000-0001-9986-114X>), Carson Sievert [aut, cre] (<https://orcid.org/0000-0002-4958-2844>), Christophe Dervieux [ctb] (<https://orcid.org/0000-0003-4474-2498>), RStudio [cph, fnd], Sass Open Source Foundation [ctb, cph] (LibSass library), Greter Marcel [ctb, cph] (LibSass library), Mifsud Michael [ctb, cph] (LibSass library), Hampton Catlin [ctb, cph] (LibSass library), Natalie Weizenbaum [ctb, cph] (LibSass library), Chris Eppstein [ctb, cph] (LibSass library), Adams Joseph [ctb, cph] (json.cpp), Trifunovic Nemanja [ctb, cph] (utf8.h)",
       "Maintainer": "Carson Sievert <carson@rstudio.com>",
-      "Repository": "RSPM"
+      "Repository": "https://p3m.dev/cran/2026-11-18"
     },
     "scales": {
       "Package": "scales",
@@ -5361,8 +5545,8 @@
       "NeedsCompilation": "yes",
       "Author": "Edzer Pebesma [aut, cre] (ORCID: <https://orcid.org/0000-0001-8049-7069>), Roger Bivand [ctb] (ORCID: <https://orcid.org/0000-0003-2392-6140>), Etienne Racine [ctb], Michael Sumner [ctb], Ian Cook [ctb], Tim Keitt [ctb], Robin Lovelace [ctb], Hadley Wickham [ctb], Jeroen Ooms [ctb] (ORCID: <https://orcid.org/0000-0002-4035-0289>), Kirill Müller [ctb], Thomas Lin Pedersen [ctb], Dan Baston [ctb], Dewey Dunnington [ctb] (ORCID: <https://orcid.org/0000-0002-9415-4582>), Alexandre Courtiol [ctb] (ORCID: <https://orcid.org/0000-0003-0637-2959>)",
       "Maintainer": "Edzer Pebesma <edzer.pebesma@uni-muenster.de>",
-      "Repository": "RSPM",
-      "Built/SystemLibs": "SFCGAL-libs 1.4.1-13.rhel8, SuperLU 5.2.0-7.el8, armadillo 12.6.6-1.el8, arpack 3.7.0-1.el8, atlas 3.10.3-8.el8.1, blas 3.8.0-9.el8_10, boost-atomic 1.66.0-13.el8, boost-chrono 1.66.0-13.el8, boost-date-time 1.66.0-13.el8, boost-serialization 1.66.0-13.el8, boost-system 1.66.0-13.el8, boost-thread 1.66.0-13.el8, brotli 1.0.6-4.el8_10, bzip2-libs 1.0.6-28.el8_10, cfitsio 3.47-1.el8, cyrus-sasl-lib 2.1.27-6.el8_5, expat 2.5.0-2.el8_10.2, fontconfig 2.13.1-4.el8, freetype 2.9.1-10.el8_10, freexl 1.0.6-4.el8, gdal38-libs 3.8.5-8PGDG.rhel8, geos314 3.14.1-1PGDG.rhel8, giflib 5.1.4-5.el8_10, gmp 6.1.2-12.el8, gmp-c++ 6.1.2-12.el8, hdf 4.2.14-5.el8, hdf5 1.10.5-4.el8, jbigkit-libs 2.1-14.el8, json-c 0.13.1-3.el8, keyutils-libs 1.5.10-9.el8, krb5-libs 1.18.2-34.el8_10, lapack 3.8.0-9.el8_10, lcms2 2.9-2.el8, libaec 1.0.2-3.el8, libarrow 8.0.1-3.el8, libbsd 0.12.2-1.el8, libcom_err 1.45.6-7.el8_10, libcurl-minimal 7.61.1-34.el8_10.13, libdeflate 1.9-3.el8, libgeotiff17 1.7.3-2PGDG.rhel8, libgfortran 8.5.0-28.el8_10, libgomp 8.5.0-28.el8_10, libgta 1.2.1-1.el8, libjpeg-turbo 1.5.3-14.el8_10, libkml 1.3.0-24.el8, libmd 1.2.0-1.el8, libnghttp2 1.33.0-6.el8_10.3, libpng 1.6.34-11.el8_10, libpq5 18.4-1PGDG.rhel8.10, libqhull_r 2015.2-5.el8, libquadmath 8.5.0-28.el8_10, librttopo 1.1.0-2.rhel8, libselinux 2.9-11.el8_10, libspatialite50 5.1.0-15PGDG.rhel8.10, libtiff 4.0.9-38.el8_10, libtirpc 1.1.4-12.el8_10, libtool-ltdl 2.4.6-25.el8, libuuid 2.32.1-48.el8_10, libwebp 1.0.0-11.el8_10, libxcrypt 4.1.1-6.el8, libxml2 2.9.7-21.el8_10.7, libzstd 1.4.4-1.el8, lz4-libs 1.8.3-5.el8_10, mariadb-connector-c 3.1.11-2.el8_3, minizip 2.8.9-2.el8, mpfr 3.1.6-1.el8, netcdf 4.7.0-3.el8, nspr 4.36.0-2.el8_10, nss 3.112.0-8.el8_10, nss-util 3.112.0-8.el8_10, openblas-openmp 0.3.15-6.el8, openblas-threads 0.3.15-6.el8, openjpeg2 2.4.0-5.el8, openldap 2.4.46-21.el8_10, openssl-libs 1.1.1k-17.el8_10, pcre2 10.32-3.el8_6, pgdg-poppler 20.11.0-3.rhel8, proj96 9.6.2-1PGDG.rhel8, re2 20190801-17.el8, snappy 1.1.8-3.el8, sqlite-libs 3.26.0-21.el8_10, unixODBC 2.3.7-2.el8_10, uriparser 1.0.2-1.el8, xerces-c 3.2.5-1.el8, xz-libs 5.2.4-4.el8_6"
+      "Repository": "https://p3m.dev/cran/2026-11-18",
+      "Built/SystemLibs": "SFCGAL-libs 1.5.2-5PGDG.rhel8.10, boost-atomic 1.66.0-13.el8, boost-chrono 1.66.0-13.el8, boost-date-time 1.66.0-13.el8, boost-serialization 1.66.0-13.el8, boost-system 1.66.0-13.el8, boost-thread 1.66.0-13.el8, brotli 1.0.6-5.el8_10, bzip2-libs 1.0.6-28.el8_10, cyrus-sasl-lib 2.1.27-6.el8_5, expat 2.5.0-10.el8_10, fontconfig 2.13.1-4.el8, freetype 2.9.1-10.el8_10, gdal38-libs 3.8.5-14PGDG.rhel8.10, geos315 3.15.1-1PGDG.rhel8.10, giflib 5.1.4-5.el8_10, gmp 6.1.2-12.el8, gmp-c++ 6.1.2-12.el8, jbigkit-libs 2.1-14.el8, json-c 0.13.1-3.el8, keyutils-libs 1.5.10-9.el8, krb5-libs 1.18.2-34.el8_10.1, lcms2 2.9-2.el8, libcom_err 1.45.6-7.el8_10, libcurl-minimal 7.61.1-34.el8_10.21, libgeotiff17 1.7.4-6PGDG.rhel8.10, libicu 60.3-2.el8_1, libjpeg-turbo 1.5.3-14.el8_10, libnghttp2 1.33.0-6.el8_10.3, libpng 1.6.34-11.el8_10, libpq5 18.7-1PGDG.rhel8.10, libqhull_r 2015.2-5.el8, librttopo 1.1.0-45PGDG.rhel8.10, libselinux 2.9-11.el8_10, libspatialite50 5.1.0-19PGDG.rhel8.10, libtiff 4.0.9-39.el8_10, libtool-ltdl 2.4.6-25.el8, libuuid 2.32.1-50.el8_10, libwebp 1.0.0-11.el8_10, libxcrypt 4.1.1-6.el8, libxml2 2.9.7-21.el8_10.10, libzip 1.5.1-2.module+el8.4.0+413+c9202dda, libzstd 1.4.4-1.el8, lz4-libs 1.8.3-5.el8_10, mariadb-connector-c 3.1.11-3.el8_10, mpfr 3.1.6-1.el8, nspr 4.39.0-3.el8_10, nss 3.124.0-5.el8_10, nss-util 3.124.0-5.el8_10, openjpeg2 2.4.0-5.el8, openldap 2.4.46-21.el8_10, openssl-libs 1.1.1k-19.el8_10, pcre2 10.32-4.el8_10, pgdg-blosc 1.21.7-1PGDG.rhel8.10, pgdg-cfitsio 4.7.0-1PGDG.rhel8.10, pgdg-freexl 2.0.0-1PGDG.rhel8.10, pgdg-hdf 4.3.1-1PGDG.rhel8.10, pgdg-hdf5 2.3.0-1PGDG.rhel8.10, pgdg-libaec 1.1.8-1PGDG.rhel8.10, pgdg-libarrow 15.0.2-1PGDG.rhel8.10, pgdg-libdeflate 1.27-1PGDG.rhel8.10, pgdg-libgta 1.2.1-1PGDG.rhel8.10, pgdg-libkml 1.3.0-1PGDG.rhel8.10, pgdg-minizip-ng 4.2.2-1PGDG.rhel8.10, pgdg-netcdf 4.10.1-3PGDG.rhel8.10, pgdg-poppler 20.11.0-3.rhel8, pgdg-uriparser 1.0.3-1PGDG.rhel8.10, pgdg-xerces-c 3.3.0-1PGDG.rhel8.10, proj96 9.6.2-1PGDG.rhel8, snappy 1.1.8-3.el8, sqlite-libs 3.26.0-28.el8_10, unixODBC 2.3.7-2.el8_10, xz-libs 5.2.4-4.el8_6"
     },
     "sfheaders": {
       "Package": "sfheaders",
@@ -5767,8 +5951,8 @@
       "NeedsCompilation": "yes",
       "Author": "Thomas Lin Pedersen [aut, cre] (ORCID: <https://orcid.org/0000-0002-5147-4711>), Jeroen Ooms [aut] (ORCID: <https://orcid.org/0000-0002-4035-0289>), Devon Govett [aut] (Author of font-manager), Posit Software, PBC [cph, fnd] (ROR: <https://ror.org/03wc8by49>)",
       "Maintainer": "Thomas Lin Pedersen <thomas.pedersen@posit.co>",
-      "Repository": "RSPM",
-      "Built/SystemLibs": "bzip2-libs 1.0.6-28.el8_10, expat 2.5.0-4.el8_10, fontconfig 2.13.1-4.el8, freetype 2.9.1-10.el8_10, libpng 1.6.34-11.el8_10, libuuid 2.32.1-48.el8_10"
+      "Repository": "https://p3m.dev/cran/2026-11-18",
+      "Built/SystemLibs": "bzip2-libs 1.0.6-28.el8_10, expat 2.5.0-10.el8_10, fontconfig 2.13.1-4.el8, freetype 2.9.1-10.el8_10, libpng 1.6.34-11.el8_10, libuuid 2.32.1-50.el8_10"
     },
     "terra": {
       "Package": "terra",
@@ -5813,8 +5997,8 @@
       "Authors@R": "c( person(\"Robert J.\", \"Hijmans\", role=c(\"cre\", \"aut\"),   email=\"r.hijmans@gmail.com\", comment=c(ORCID=\"0000-0001-5872-2872\")),\t\t\t person(\"Andrew\", \"Brown\", role=\"aut\", comment=c(ORCID=\"0000-0002-4565-533X\")), person(c(\"A.\", \"Márcia\"), \"Barbosa\", role=\"aut\", comment=c(ORCID=\"0000-0001-8972-7713\")), person(\"Emanuele\", \"Cordano\", role=\"aut\",comment=c(ORCID=\"0000-0002-3508-5898\")), person(\"Krzysztof\", \"Dyba\", role=\"aut\", comment=c(ORCID=\"0000-0002-8614-3816\")), person(\"Roger\", \"Bivand\", role=\"ctb\", comment=c(ORCID=\"0000-0003-2392-6140\")), person(\"Michael\", \"Chirico\", role=\"ctb\", comment=c(ORCID=\"0000-0003-0787-087X\")), person(\"Edzer\", \"Pebesma\", role=\"ctb\", comment=c(ORCID=\"0000-0001-8049-7069\")), person(\"Barry\", \"Rowlingson\", role=\"ctb\", comment=c(ORCID=\"0000-0002-8586-6625\")), person(\"Michael D.\", \"Sumner\", role=\"ctb\", comment=c(ORCID=\"0000-0002-2471-7511\")))",
       "NeedsCompilation": "yes",
       "Author": "Robert J. Hijmans [cre, aut] (ORCID: <https://orcid.org/0000-0001-5872-2872>), Andrew Brown [aut] (ORCID: <https://orcid.org/0000-0002-4565-533X>), A. Márcia Barbosa [aut] (ORCID: <https://orcid.org/0000-0001-8972-7713>), Emanuele Cordano [aut] (ORCID: <https://orcid.org/0000-0002-3508-5898>), Krzysztof Dyba [aut] (ORCID: <https://orcid.org/0000-0002-8614-3816>), Roger Bivand [ctb] (ORCID: <https://orcid.org/0000-0003-2392-6140>), Michael Chirico [ctb] (ORCID: <https://orcid.org/0000-0003-0787-087X>), Edzer Pebesma [ctb] (ORCID: <https://orcid.org/0000-0001-8049-7069>), Barry Rowlingson [ctb] (ORCID: <https://orcid.org/0000-0002-8586-6625>), Michael D. Sumner [ctb] (ORCID: <https://orcid.org/0000-0002-2471-7511>)",
-      "Repository": "RSPM",
-      "Built/SystemLibs": "SFCGAL-libs 1.4.1-13.rhel8, SuperLU 5.2.0-7.el8, armadillo 12.6.6-1.el8, arpack 3.7.0-1.el8, atlas 3.10.3-8.el8.1, blas 3.8.0-9.el8_10, boost-atomic 1.66.0-13.el8, boost-chrono 1.66.0-13.el8, boost-date-time 1.66.0-13.el8, boost-serialization 1.66.0-13.el8, boost-system 1.66.0-13.el8, boost-thread 1.66.0-13.el8, brotli 1.0.6-4.el8_10, bzip2-libs 1.0.6-28.el8_10, cfitsio 3.47-1.el8, cyrus-sasl-lib 2.1.27-6.el8_5, expat 2.5.0-2.el8_10.2, fontconfig 2.13.1-4.el8, freetype 2.9.1-10.el8_10, freexl 1.0.6-4.el8, gdal38-libs 3.8.5-8PGDG.rhel8, geos314 3.14.1-1PGDG.rhel8, giflib 5.1.4-5.el8_10, gmp 6.1.2-12.el8, gmp-c++ 6.1.2-12.el8, hdf 4.2.14-5.el8, hdf5 1.10.5-4.el8, jbigkit-libs 2.1-14.el8, json-c 0.13.1-3.el8, keyutils-libs 1.5.10-9.el8, krb5-libs 1.18.2-34.el8_10, lapack 3.8.0-9.el8_10, lcms2 2.9-2.el8, libaec 1.0.2-3.el8, libarrow 8.0.1-3.el8, libbsd 0.12.2-1.el8, libcom_err 1.45.6-7.el8_10, libcurl-minimal 7.61.1-34.el8_10.13, libdeflate 1.9-3.el8, libgeotiff17 1.7.3-2PGDG.rhel8, libgfortran 8.5.0-28.el8_10, libgomp 8.5.0-28.el8_10, libgta 1.2.1-1.el8, libjpeg-turbo 1.5.3-14.el8_10, libkml 1.3.0-24.el8, libmd 1.2.0-1.el8, libnghttp2 1.33.0-6.el8_10.3, libpng 1.6.34-11.el8_10, libpq5 18.4-1PGDG.rhel8.10, libqhull_r 2015.2-5.el8, libquadmath 8.5.0-28.el8_10, librttopo 1.1.0-2.rhel8, libselinux 2.9-11.el8_10, libspatialite50 5.1.0-15PGDG.rhel8.10, libtiff 4.0.9-38.el8_10, libtirpc 1.1.4-12.el8_10, libtool-ltdl 2.4.6-25.el8, libuuid 2.32.1-48.el8_10, libwebp 1.0.0-11.el8_10, libxcrypt 4.1.1-6.el8, libxml2 2.9.7-21.el8_10.7, libzstd 1.4.4-1.el8, lz4-libs 1.8.3-5.el8_10, mariadb-connector-c 3.1.11-2.el8_3, minizip 2.8.9-2.el8, mpfr 3.1.6-1.el8, netcdf 4.7.0-3.el8, nspr 4.36.0-2.el8_10, nss 3.112.0-8.el8_10, nss-util 3.112.0-8.el8_10, openblas-openmp 0.3.15-6.el8, openblas-threads 0.3.15-6.el8, openjpeg2 2.4.0-5.el8, openldap 2.4.46-21.el8_10, openssl-libs 1.1.1k-17.el8_10, pcre2 10.32-3.el8_6, pgdg-poppler 20.11.0-3.rhel8, proj96 9.6.2-1PGDG.rhel8, re2 20190801-17.el8, snappy 1.1.8-3.el8, sqlite-libs 3.26.0-21.el8_10, unixODBC 2.3.7-2.el8_10, uriparser 1.0.2-1.el8, xerces-c 3.2.5-1.el8, xz-libs 5.2.4-4.el8_6"
+      "Repository": "https://p3m.dev/cran/2026-11-18",
+      "Built/SystemLibs": "SFCGAL-libs 1.5.2-5PGDG.rhel8.10, boost-atomic 1.66.0-13.el8, boost-chrono 1.66.0-13.el8, boost-date-time 1.66.0-13.el8, boost-serialization 1.66.0-13.el8, boost-system 1.66.0-13.el8, boost-thread 1.66.0-13.el8, brotli 1.0.6-5.el8_10, bzip2-libs 1.0.6-28.el8_10, cyrus-sasl-lib 2.1.27-6.el8_5, expat 2.5.0-10.el8_10, fontconfig 2.13.1-4.el8, freetype 2.9.1-10.el8_10, gdal38-libs 3.8.5-14PGDG.rhel8.10, geos315 3.15.1-1PGDG.rhel8.10, giflib 5.1.4-5.el8_10, gmp 6.1.2-12.el8, gmp-c++ 6.1.2-12.el8, jbigkit-libs 2.1-14.el8, json-c 0.13.1-3.el8, keyutils-libs 1.5.10-9.el8, krb5-libs 1.18.2-34.el8_10.1, lcms2 2.9-2.el8, libcom_err 1.45.6-7.el8_10, libcurl-minimal 7.61.1-34.el8_10.21, libgeotiff17 1.7.4-6PGDG.rhel8.10, libicu 60.3-2.el8_1, libjpeg-turbo 1.5.3-14.el8_10, libnghttp2 1.33.0-6.el8_10.3, libpng 1.6.34-11.el8_10, libpq5 18.7-1PGDG.rhel8.10, libqhull_r 2015.2-5.el8, librttopo 1.1.0-45PGDG.rhel8.10, libselinux 2.9-11.el8_10, libspatialite50 5.1.0-19PGDG.rhel8.10, libtiff 4.0.9-39.el8_10, libtool-ltdl 2.4.6-25.el8, libuuid 2.32.1-50.el8_10, libwebp 1.0.0-11.el8_10, libxcrypt 4.1.1-6.el8, libxml2 2.9.7-21.el8_10.10, libzip 1.5.1-2.module+el8.4.0+413+c9202dda, libzstd 1.4.4-1.el8, lz4-libs 1.8.3-5.el8_10, mariadb-connector-c 3.1.11-3.el8_10, mpfr 3.1.6-1.el8, nspr 4.39.0-3.el8_10, nss 3.124.0-5.el8_10, nss-util 3.124.0-5.el8_10, openjpeg2 2.4.0-5.el8, openldap 2.4.46-21.el8_10, openssl-libs 1.1.1k-19.el8_10, pcre2 10.32-4.el8_10, pgdg-blosc 1.21.7-1PGDG.rhel8.10, pgdg-cfitsio 4.7.0-1PGDG.rhel8.10, pgdg-freexl 2.0.0-1PGDG.rhel8.10, pgdg-hdf 4.3.1-1PGDG.rhel8.10, pgdg-hdf5 2.3.0-1PGDG.rhel8.10, pgdg-libaec 1.1.8-1PGDG.rhel8.10, pgdg-libarrow 15.0.2-1PGDG.rhel8.10, pgdg-libdeflate 1.27-1PGDG.rhel8.10, pgdg-libgta 1.2.1-1PGDG.rhel8.10, pgdg-libkml 1.3.0-1PGDG.rhel8.10, pgdg-minizip-ng 4.2.2-1PGDG.rhel8.10, pgdg-netcdf 4.10.1-3PGDG.rhel8.10, pgdg-poppler 20.11.0-3.rhel8, pgdg-uriparser 1.0.3-1PGDG.rhel8.10, pgdg-xerces-c 3.3.0-1PGDG.rhel8.10, proj96 9.6.2-1PGDG.rhel8, snappy 1.1.8-3.el8, sqlite-libs 3.26.0-28.el8_10, unixODBC 2.3.7-2.el8_10, xz-libs 5.2.4-4.el8_6"
     },
     "textshaping": {
       "Package": "textshaping",
@@ -5858,7 +6042,7 @@
       "NeedsCompilation": "yes",
       "Author": "Thomas Lin Pedersen [cre, aut] (ORCID: <https://orcid.org/0000-0002-5147-4711>), Posit Software, PBC [cph, fnd] (ROR: <https://ror.org/03wc8by49>)",
       "Maintainer": "Thomas Lin Pedersen <thomas.pedersen@posit.co>",
-      "Repository": "RSPM",
+      "Repository": "https://p3m.dev/cran/2026-11-18",
       "Built/SystemLibs": "bzip2-libs 1.0.6-28.el8_10, freetype 2.9.1-10.el8_10, fribidi 1.0.4-9.el8, graphite2 1.3.10-10.el8, harfbuzz 1.7.5-4.el8, libpng 1.6.34-11.el8_10"
     },
     "tibble": {
@@ -6293,7 +6477,7 @@
       "NeedsCompilation": "no",
       "Author": "Yihui Xie [aut, cre, cph] (ORCID: <https://orcid.org/0000-0003-0645-5666>), Posit Software, PBC [cph, fnd], Christophe Dervieux [ctb] (ORCID: <https://orcid.org/0000-0003-4474-2498>), Devon Ryan [ctb] (ORCID: <https://orcid.org/0000-0002-8549-0971>), Ethan Heinzen [ctb], Fernando Cagua [ctb]",
       "Maintainer": "Yihui Xie <xie@yihui.name>",
-      "Repository": "RSPM"
+      "Repository": "https://p3m.dev/cran/2026-11-18"
     },
     "tweenr": {
       "Package": "tweenr",
@@ -6402,7 +6586,7 @@
       "Author": "Edzer Pebesma [aut, cre] (ORCID: <https://orcid.org/0000-0001-8049-7069>), Thomas Mailund [aut], Tomasz Kalinowski [aut], James Hiebert [ctb], Iñaki Ucar [aut] (ORCID: <https://orcid.org/0000-0001-6403-5550>), Thomas Lin Pedersen [ctb]",
       "Maintainer": "Edzer Pebesma <edzer.pebesma@uni-muenster.de>",
       "Repository": "RSPM",
-      "Built/SystemLibs": "expat 2.5.0-2.el8_10, udunits2 2.2.26-5.el8"
+      "Built/SystemLibs": "expat 2.5.0-10.el8_10, udunits2 2.2.26-5.el8"
     },
     "utf8": {
       "Package": "utf8",
@@ -6502,7 +6686,7 @@
       "NeedsCompilation": "yes",
       "Author": "Hadley Wickham [aut], Lionel Henry [aut], Davis Vaughan [aut, cre], data.table team [cph] (Radix sort based on data.table's forder() and their contribution to R's order()), Posit Software, PBC [cph, fnd]",
       "Maintainer": "Davis Vaughan <davis@posit.co>",
-      "Repository": "RSPM"
+      "Repository": "https://p3m.dev/cran/2026-11-18"
     },
     "viridisLite": {
       "Package": "viridisLite",
@@ -6736,7 +6920,7 @@
       "NeedsCompilation": "yes",
       "Author": "Yihui Xie [aut, cre, cph] (ORCID: <https://orcid.org/0000-0003-0645-5666>, URL: https://yihui.org), Wush Wu [ctb], Daijiang Li [ctb], Xianying Tan [ctb], Salim Brüggemann [ctb] (ORCID: <https://orcid.org/0000-0002-5329-5987>), Christophe Dervieux [ctb]",
       "Maintainer": "Yihui Xie <xie@yihui.name>",
-      "Repository": "RSPM"
+      "Repository": "https://p3m.dev/cran/2026-11-18"
     },
     "xml2": {
       "Package": "xml2",
@@ -6777,7 +6961,7 @@
       "Author": "Hadley Wickham [aut], Jim Hester [aut], Jeroen Ooms [aut, cre], Posit Software, PBC [cph, fnd], R Foundation [ctb] (Copy of R-project homepage cached as example)",
       "Maintainer": "Jeroen Ooms <jeroenooms@gmail.com>",
       "Repository": "RSPM",
-      "Built/SystemLibs": "libxml2 2.9.7-21.el8_10.6, xz-libs 5.2.4-4.el8_6"
+      "Built/SystemLibs": "libxml2 2.9.7-21.el8_10.10, xz-libs 5.2.4-4.el8_6"
     },
     "xtable": {
       "Package": "xtable",
