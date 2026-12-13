@@ -5,14 +5,14 @@ format:
     body-classes: page-presentations
 listing:
   - id: featured-decks
-    contents: "*/*.qmd"
+    contents: ["*/*.qmd", "../posts/2026-12-13-comptox-ce/2026-12-13-comptox-ce.qmd"]
     type: grid
     sort: "date desc"
     max-items: 2
     grid-columns: 2
     fields: [date, title, subtitle, description]
   - id: more-decks
-    contents: "*/*.qmd"
+    contents: ["*/*.qmd", "../posts/2026-12-13-comptox-ce/2026-12-13-comptox-ce.qmd"]
     sort: "date desc"
     template: more-decks.ejs
 page-layout: full

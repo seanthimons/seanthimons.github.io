@@ -1,0 +1,28 @@
+title: EPA Office of Water slides (clean)
+author: Sean Thimons
+version: 0.1.0
+quarto-required: ">=1.9.38"
+contributes:
+  formats:
+    revealjs:
+      filters:
+        - prism
+        - path: epa-clean.lua
+          at: post-quarto
+      theme: [default, epa-clean.scss]
+      width: 1920
+      height: 1080
+      margin: 0
+      center: false
+      slide-number: c
+      transition: none
+      title-slide-attributes:
+        data-background-color: "#00673E"
+    pptx:
+      filters:
+        - prism
+        - path: epa-clean.lua
+          at: post-quarto
+      monofont: Consolas
+      reference-doc: ce-reference.pptx
+      slide-level: 2

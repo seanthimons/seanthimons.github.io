@@ -4,6 +4,12 @@ format:
   html:
     template-partials:
       - title-block.html
+listing:
+  id: recent-posts
+  contents: posts
+  sort: "date desc"
+  max-items: 3
+  template: recent-posts.ejs
 resources:
   - particles.json
 ---
@@ -19,6 +25,11 @@ I also contribute to tools like the [CompTox Chemistry Dashboard](https://compto
 Outside of work, I volunteer as a **data scientist** for a research group focused on reducing homelessness using **machine learning** and artificial intelligence.
 
 [View My Projects &rarr;](projects.qmd){.btn .btn-primary}
+
+## Recent Posts
+
+::: {#recent-posts}
+:::
 
 ## Currently Reading
 

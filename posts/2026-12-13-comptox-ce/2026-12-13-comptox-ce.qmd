@@ -1,0 +1,22 @@
+---
+title: "From Chemical Identity to Decision Support: Practical Use of US EPA CompTox Tools"
+author: Sean Thimons
+date: "2026-12-13"
+description: "A 15-minute continuing education talk on looking up triclosan, comparing hazard grades, and retrieving chemical records in R."
+categories: [CompTox, R, presentations, environmental chemistry]
+image: hazard-grades.png
+draft: false
+---
+
+[View the slides](../../presentations/comptox-ce/comptox-ce.html){.btn .btn-primary}
+[Download PowerPoint](../../presentations/comptox-ce/comptox-ce.pptx){.btn .btn-outline-primary}
+
+Search for triclosan in the [CompTox Chemicals Dashboard](https://comptox.epa.gov/dashboard/) and you'll find the substance identifier **DTXSID5032498**. Paste that same ID into [ChemExpo](https://comptox.epa.gov/chemexpo/chemical/DTXSID5032498/) to see which products list triclosan as an ingredient.
+
+In this 15-minute session, I follow that identifier from the Dashboard to a ToxCast query in R. Along the way, I show how to compare candidates in the [Cheminformatics Modules](https://cim.epa.gov).
+
+![Illustrative hazard grades for four chemicals. In the cancer column, Chem 1 has inconclusive evidence and Chem 2 has no data.](hazard-grades.png)
+
+The appendix includes R examples and their results for chemical properties, environmental fate, toxicity records, and a batch search for disinfection byproducts. I used my unofficial [ComptoxR package](https://github.com/seanthimons/ComptoxR) for the examples. The official US EPA clients are [ctxR](https://cran.r-project.org/package=ctxR) and [ctx-python](https://pypi.org/project/ctx-python/).
+
+*The views expressed here are my own and do not necessarily reflect the views or policies of the US EPA.*

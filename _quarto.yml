@@ -1,6 +1,9 @@
 project:
   type: website
   output-dir: docs
+  resources:
+    - presentations/comptox-ce/comptox-ce.html
+    - presentations/comptox-ce/comptox-ce.pptx
 
 website:
   title: "Sean Thimons"
