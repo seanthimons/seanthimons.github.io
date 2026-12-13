@@ -1,0 +1,449 @@
+/*-- scss:defaults --*/
+// Clean variant of epa.scss: same classes and components, a quieter frame.
+// One accent (EPA green), two families (Public Sans, JetBrains Mono for code),
+// three text sizes on content slides (title, body, small). Groups use
+// whitespace, rules and tint instead of shadows, borders and capsules.
+@import url("https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap");
+
+$accent: #00673E;          // EPA dark green: rules, numbers, card titles, links
+$accent-soft: #CFE6D6;     // text on the green field
+$ink: #13241B;             // titles and body
+$muted: #56645C;           // secondary text (6.0:1 on white)
+$surface: #EEF4F0;         // tinted panels
+$rule: #DCE3DE;            // hairlines
+$warm: #A8431D;            // `.accent` text, `.card.accent` rule (5.9:1 on white)
+$amber: #E7A33E;
+
+// Type scale. Content slides use only these three; the title slide and
+// section slides use display sizes of their own.
+$text-title: 76px;
+$text-body: 48px;
+$text-sm: 42px;
+
+$font-family-sans-serif: "Public Sans", Carlito, Calibri, "Helvetica Neue", Arial, sans-serif;
+$font-family-monospace: "JetBrains Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+$presentation-font-size-root: $text-body;
+$presentation-line-height: 1.4;
+$presentation-heading-font: $font-family-sans-serif;
+$presentation-heading-color: $ink;
+$presentation-heading-font-weight: 700;
+$presentation-heading-line-height: 1.1;
+$presentation-heading-letter-spacing: -0.02em;
+$presentation-heading-text-transform: none;
+$presentation-h2-font-size: $text-title;
+$presentation-h3-font-size: $text-body;
+$presentation-slide-text-align: left;
+$body-bg: #FFFFFF;
+$body-color: $ink;
+$link-color: $accent;
+$code-color: #0B5134;
+$code-bg: $surface;
+$code-block-bg: #F5F8F6;
+$code-block-border-color: transparent;
+$code-block-font-size: 36px;
+
+/*-- scss:rules --*/
+// Content slides: titles flow at the top left.
+.reveal .slides > section:not(#title-slide),
+.reveal .slides > section > section:not(#title-slide) {
+  height: 1080px !important;
+  width: 1920px;
+  top: 0 !important;
+  padding: 68px 100px 84px !important;
+  box-sizing: border-box;
+}
+.reveal .slides > section.stack:not(#title-slide) {
+  padding: 0 !important;
+}
+
+.reveal { font-variant-numeric: tabular-nums; }
+
+.reveal .slides section:not(#title-slide) > h2 {
+  margin: 0 0 44px;
+  max-width: 1600px;
+  font-size: $text-title;
+  color: $ink;
+}
+.reveal .slides section h3 {
+  font-size: $text-body;
+  color: $accent;
+  letter-spacing: 0;
+}
+.reveal .slides section.has-light-background {
+  h2 { color: $ink; }
+  h3 { color: $accent; }
+}
+
+.reveal p, .reveal li { max-width: 68ch; }
+.reveal .cards p, .reveal .cards li, .reveal .stats p,
+.reveal .flow li, .reveal .ladder li, .reveal .columns p, .reveal .columns li { max-width: none; }
+
+.reveal ul, .reveal ol { margin-left: 1.1em; }
+.reveal li { margin: .2em 0; }
+.reveal ul li::marker { color: $accent; }
+.reveal strong { font-weight: 700; }
+.reveal em { font-style: italic; }
+
+// reveal's .r-stretch sizes images from the slide height without this theme's
+// padding and collapses them to 0px; size them from the content area instead.
+.reveal .slides section img.r-stretch,
+.reveal .slides section .r-stretch {
+  height: auto !important;
+  width: auto !important;
+  max-width: 100%;
+  max-height: 700px;
+  display: block;
+  margin: 0 auto;
+}
+
+// Columns: a gutter without breaking width="NN%" sums.
+.reveal .columns { gap: 0; }
+.reveal .columns > .column { box-sizing: border-box; }
+.reveal .columns > .column + .column { padding-left: 56px; }
+
+// ---------------------------------------------------------------------------
+// The green field: title slide, `# Section` slides, `{.inverse}` slides.
+// ---------------------------------------------------------------------------
+#title-slide {
+  text-align: left;
+  height: 1080px !important;
+  width: 1920px;
+  top: 0 !important;
+  padding: 150px 110px 100px !important;
+  box-sizing: border-box;
+  .title {
+    color: #FFFFFF;
+    font-size: 98px;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    max-width: 1600px;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .subtitle {
+    color: $accent-soft;
+    font-size: $text-body;
+    font-weight: 400;
+    line-height: 1.35;
+    max-width: 1300px;
+    margin: 36px 0 0;
+  }
+  .quarto-title-authors { justify-content: flex-start; margin: 48px 0 0; }
+  .quarto-title-author { padding: 0; }
+  .quarto-title-author-name { color: #FFFFFF; font-weight: 700; font-size: $text-sm; }
+  .quarto-title-affiliation { color: $accent-soft; font-size: $text-sm; margin: 4px 0 0; }
+  .date { color: $accent-soft; font-size: $text-sm; margin: 4px 0 0; }
+}
+
+.reveal .slides section.level1:not(#title-slide) h1 {
+  margin: 400px 0 0;
+  text-align: left;
+  max-width: 1600px;
+  font-size: 120px;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: #FFFFFF;
+}
+
+.reveal .slides section.inverse,
+.reveal .slides section.has-dark-background {
+  color: #FFFFFF;
+  &:not(#title-slide) > h2 { color: #FFFFFF; }
+  // Accent-green helpers would vanish on the green field.
+  li::marker { color: $accent-soft; }
+  .lead, .pill, .card-title, .card h3, .card h4, .stat-value, .epa-label { color: #FFFFFF; }
+  .card, .stat, table th, .muted { color: inherit; }
+  .card, .stat { border-top-color: $accent-soft; }
+  h1, h2, h3, h4 { color: #FFFFFF; }
+  strong { color: #FFFFFF; }
+  a { color: $accent-soft; }
+  code { color: $accent-soft; background: transparent; padding: 0; }
+}
+
+.reveal .slide-number {
+  background: transparent;
+  color: $muted;
+  font-family: $font-family-sans-serif;
+  font-size: 30px;
+  bottom: 50px !important;
+  right: 110px !important;
+}
+.reveal.has-dark-background .slide-number { color: $accent-soft; }
+.reveal .footer { display: none; }
+
+// ---------------------------------------------------------------------------
+// Components. Same markup as the `epa` theme; each degrades to plain text in
+// pptx (see AGENTS.md).
+// ---------------------------------------------------------------------------
+
+// Text helpers. Both size helpers map to the one small step.
+.reveal .small, .reveal .smaller { font-size: $text-sm; }
+.reveal .muted { color: $muted; }
+.reveal .lead { color: $accent; font-weight: 700; }
+.reveal .center { text-align: center; }
+.reveal .accent { color: $warm; }
+
+// Inline code: tinted, no border.
+.reveal :not(pre) > code {
+  background: $code-bg;
+  border-radius: 4px;
+  padding: .05em .3em;
+  font-size: .85em;
+}
+
+// Labelled note: a tinted panel with a bold sentence-case label.
+.reveal .epa-box {
+  background: $surface;
+  padding: 28px 32px;
+}
+.reveal .epa-label {
+  display: block;
+  color: $accent;
+  font-weight: 700;
+  font-size: $text-sm;
+  margin-bottom: 6px;
+}
+
+// Pill: plain bold text, not a capsule.
+.reveal .pill {
+  display: inline;
+  color: $accent;
+  font-size: $text-sm;
+  font-weight: 700;
+}
+.reveal .pill.amber { color: $warm; }
+
+// Tables: hairlines only.
+.reveal table { font-size: $text-sm; border-collapse: collapse; }
+.reveal table th {
+  color: $ink;
+  font-weight: 700;
+  border-bottom: 2px solid $accent;
+}
+.reveal table td { border-bottom: 1px solid $rule; }
+
+// Cards and stat tiles: a grid of open columns, each under a green rule.
+.reveal .cards,
+.reveal .stats {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: 44px 56px;
+  margin: 8px 0 32px;
+  align-items: start;
+}
+.reveal .card,
+.reveal .stat {
+  border-top: 3px solid $accent;
+  padding: 24px 0 0;
+  font-size: $text-sm;
+  line-height: 1.4;
+  color: $ink;
+  min-width: 0;
+  > :first-child { margin-top: 0; }
+  > :last-child { margin-bottom: 0; }
+  // `### Title` inside a card is rewritten to .card-title by epa-clean.lua
+  .card-title, h3, h4 {
+    color: $accent;
+    font-size: $text-body;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0 0 12px;
+  }
+  p { margin: 10px 0; }
+  ul, ol { margin: 8px 0 8px 1.1em; padding: 0; }
+  li { margin: 6px 0; }
+  em { color: $muted; }
+  table { margin: 12px 0; }
+  img { max-width: 100%; }
+  .pill { display: block; margin-bottom: 8px; color: $muted; }
+}
+.reveal .card.accent { border-top-color: $amber; }
+// .plain holds console code: no rule, no inset.
+.reveal .card.plain { border-top: 0; padding-top: 0; }
+.reveal .stat-value {
+  display: block;
+  font-size: $text-title;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: $accent;
+  margin-bottom: 14px;
+}
+.reveal .stat { color: $muted; }
+
+// Numbered steps: green numerals in a hanging column, hairlines between.
+.reveal .steps > ol {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+  > li {
+    counter-increment: step;
+    position: relative;
+    max-width: none;
+    padding: 10px 0 10px 84px;
+    margin: 0;
+    line-height: 1.35;
+    & + li { border-top: 1px solid $rule; }
+    &::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 56px;
+      color: $accent;
+      font-weight: 700;
+      font-size: $text-body;
+      line-height: 1.35;
+    }
+  }
+}
+.reveal .steps.objectives > ol > li {
+  font-size: $text-sm;
+  line-height: 1.22;
+  &::before { font-size: inherit; line-height: inherit; }
+}
+
+// Steps as panels: tinted rows instead of hairlines.
+.reveal .steps.panels > ol > li {
+  background: $surface;
+  padding: 20px 28px 20px 84px;
+  font-size: $text-sm;
+  & + li { border-top: 0; margin-top: 12px; }
+  &::before { left: 28px; top: 20px; font-size: $text-sm; }
+}
+
+// Flow: tinted stages joined by arrows.
+.reveal .flow > ol {
+  list-style: none;
+  display: flex;
+  align-items: stretch;
+  gap: 64px;
+  margin: 24px 0 40px;
+  padding: 0;
+  > li {
+    flex: 1 1 0;
+    position: relative;
+    max-width: none;
+    background: $surface;
+    border-top: 3px solid $accent;
+    color: $ink;
+    font-weight: 700;
+    font-size: $text-sm;
+    line-height: 1.3;
+    padding: 36px 20px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    & + li::before {
+      content: "\2192";
+      position: absolute;
+      left: -64px;
+      width: 64px;
+      top: 50%;
+      transform: translateY(-50%);
+      text-align: center;
+      color: $muted;
+      font-weight: 400;
+      font-size: $text-body;
+    }
+  }
+}
+
+// Ladder: widening bars on a sequential green ramp, narrow/specific first.
+.reveal .ladder > ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  > li {
+    max-width: none;
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: $text-sm;
+    text-align: center;
+    padding: 16px 24px;
+    margin: 0;
+    background: $accent;
+  }
+  > li:nth-child(1) { width: 40%; }
+  > li:nth-child(2) { width: 52%; background: #2A7D55; }
+  > li:nth-child(3) { width: 64%; background: #397A55; }
+  > li:nth-child(4) { width: 76%; background: #8DBA9F; color: $ink; }
+  > li:nth-child(5) { width: 88%; background: #C3DDCC; color: $ink; }
+  > li:nth-child(n+6) { width: 100%; background: $surface; color: $ink; }
+}
+
+// Code blocks: tinted, no border. ```{.r .console}: deep forest ink.
+.reveal div.sourceCode pre code,
+.reveal pre code { font-size: $code-block-font-size; }
+// Show code as typed: no `<-` -> arrow or `!=` -> symbol ligatures.
+.reveal code, .reveal pre { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+.reveal div.sourceCode {
+  border: 0;
+  border-radius: 0;
+  margin: 16px 0;
+}
+.reveal div.sourceCode.console,
+.reveal pre.console {
+  background: #0E2419;
+  border: none;
+  border-radius: 0;
+  code, code span { color: #E4EEE8 !important; }
+}
+.reveal .console pre { margin: 0; }
+
+// Screenshots: a hairline and a soft lift.
+.reveal img.shadow {
+  border: 1px solid $rule;
+  box-shadow: 0 12px 32px rgba(10, 40, 28, .10);
+}
+
+// Keep console output readable at the same scale as the code above it.
+.reveal pre, .reveal pre code {
+  font-size: $code-block-font-size;
+  line-height: 1.25;
+  max-height: none;
+}
+.reveal .heatmap table { width: 100%; }
+.reveal .heatmap th { white-space: nowrap; font-size: 38px; }
+.reveal .heatmap td:first-child { font-weight: 700; }
+.reveal .heatmap td, .reveal .heatmap th { padding: .1em .4em; }
+.reveal .heatmap td:not(:first-child) { text-align: center; }
+.reveal .heatmap + p { font-size: $text-sm; }
+
+.reveal .slides section a:not(.sourceLine):not([aria-hidden]) {
+  text-decoration: underline;
+  text-underline-offset: .13em;
+}
+.reveal .slides section.inverse a { color: #fff; }
+.reveal .slides section#comptox-resources .column {
+  font-size: $text-sm;
+  overflow-wrap: anywhere;
+  p { margin: 0 0 28px; }
+}
+
+// Keep grade letters and source typography legible without color.
+.reveal .heatmap {
+  td:has(.haz-vh) { background: #842f20; }
+  td:has(.haz-vh), .haz-vh strong { color: white; }
+  td:has(.haz-h) { background: #f6b098; }
+  td:has(.haz-m) { background: #fae6ae; }
+  td:has(.haz-l) { background: #bde4d6; }
+  td:has(.haz-i) { background: #dde5ef; }
+  td:has(.haz-nd) { background: #f2f3f4; }
+}
+
+.reveal .slides > section.interface:not(#title-slide) {
+  padding: 0 !important;
+  h2 { display: none; }
+  p { margin: 0; }
+  img { display: block; width: 100%; height: 1080px; max-height: none; max-width: none; object-fit: contain; margin: 0; }
+}
+.reveal .slides #hazard-grades-for-four-chemicals p { font-size: 40px; }

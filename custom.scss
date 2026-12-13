@@ -515,3 +515,11 @@ ul.reading {
   }
   .by { color: $soft-dark; font-size: 0.82rem; }
 }
+
+#post-carousel {
+  padding: 1.25rem;
+  background: $light-teal-bg;
+  border-left: 4px solid $phthalo-deep;
+  h3 { margin: .4rem 0; }
+  button { min-width: 2.75rem; min-height: 2.75rem; }
+}

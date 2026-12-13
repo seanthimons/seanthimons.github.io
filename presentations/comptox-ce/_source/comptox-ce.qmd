@@ -1,0 +1,544 @@
+---
+title: "From Chemical Identity to Decision Support: Practical Use of US EPA CompTox Tools"
+author:
+  - name: Sean Thimons
+    affiliations: US EPA · Office of Water | Office of Wastewater Management
+date: 2026-12-13
+date-format: "[Continuing Education Session ·] YYYY"
+format:
+  epa-clean-revealjs:
+    embed-resources: true
+    code-line-numbers: false
+  epa-clean-pptx: default
+---
+
+```{r}
+#| label: setup
+#| include: false
+# Live ComptoxR calls. API chunks use `cache: true`: they run once (needs
+# ComptoxR and the ctx_api_key environment variable) and later renders reuse
+# comptox-ce_cache/ until the chunk changes. Delete that folder to refresh.
+suppressPackageStartupMessages({
+  library(ComptoxR)
+  library(dplyr)
+})
+options(width = 72, pillar.advice = FALSE)
+# Triclosan's bioactivity pull can exceed the 30 s default; lift the cap so the
+# cache-building render does not time out. Set every render (not cached).
+options(comptoxr_native.request = list(timeout = Inf))
+```
+
+## Disclaimer
+
+The views expressed in this presentation are those of the author and do not necessarily reflect the views or policies of the U.S. Environmental Protection Agency. Mention of trade names or commercial products does not constitute endorsement or recommendation for use. This presentation may contain preliminary findings and conclusions subject to revision following US EPA's quality assurance review.
+
+::: notes
+Plan for about 15 minutes. Keep the R appendix for questions. Ask who has used the Dashboard and who has tried a batch search. Use triclosan to show how the same substance appears in the Dashboard and in an API response.
+:::
+
+## Learning Objectives
+
+::: {.steps .objectives}
+1. Navigate the current CompTox Chemicals Dashboard to retrieve chemical identity, list, exposure, bioactivity, and toxicity-relevant information.
+2. Use batch search and chemical-list features to support screening and prioritization workflows.
+3. Describe when the Cheminformatics Analysis Modules are useful for chemical comparison and hazard review.
+4. Recognize how the CTX APIs support reproducible data retrieval and automated reporting.
+5. Apply appropriate cautions around data provenance, screening-level interpretation, and regulatory defensibility.
+:::
+
+::: notes
+These are the five submitted CE objectives. The first two cover the Dashboard. The remaining three cover chemical comparisons, the APIs, and evidence review.
+:::
+
+## Three Doors, One Ecosystem
+
+::: {.cards revealjs:cols="3" pptx:cols="1"}
+::: card
+### CompTox Chemicals Dashboard
+
+Look up a chemical, check its identity and explore the data behind each value.
+:::
+
+::: card
+### Cheminformatics Analysis Modules
+
+Find similar structures and compare hazard grades across chemicals.
+:::
+
+::: card
+### CTX APIs
+
+Retrieve the same fields for a list of chemicals from R or Python.
+:::
+:::
+
+::: notes
+Use triclosan to connect the Dashboard, ChemExpo and the bioassay example. In the Modules, switch to the candidate comparison from the original course. Allow about six minutes for the Dashboard, four for the Modules, three for the APIs and two for opening and closing.
+:::
+
+## Inside the CompTox Chemicals Dashboard
+
+::: {.cards cols="2"}
+::: card
+### Chemistry
+
+Compare measured properties with OPERA and TEST predictions. Check fate and transport data.
+:::
+
+::: card
+### Hazard
+
+Find reference doses and points of departure in ToxValDB. Use ECOTOX for ecological effects.
+:::
+
+::: card
+### Exposure
+
+Check product categories in CPDat, biomonitoring data in NHANES, and exposure estimates in SEEM3.
+:::
+
+::: card
+### Bioactivity
+
+Review ToxCast and Tox21 results alongside assay quality flags.
+:::
+:::
+
+::: notes
+Show the difference between measured values and estimates from OPERA, WebTEST, or Percepta. In ToxValDB, point out the endpoint, dose units, and source for a NOAEL, BMDL, or reference dose. Exposure resources include CPDat, NHANES, and SEEM3. The bioactivity tabs also cover transcriptomics and phenotypic profiling.
+
+Dashboard v2.8 used ToxValDB v9.6.2, invitrodb v4.2, CPDat 4.1, OPERA v2.8, and httk v2.3. The Dashboard removed EPI Suite predictions in v2.7.
+:::
+
+
+## How the DTXSID Connects Records
+
+:::: columns
+::: {.column width="42%"}
+![](images/triclosan.png){.nostretch width=600px fig-alt="Triclosan structure from the US EPA CTX chemical API."}
+:::
+
+::: {.column width="58%"}
+**Triclosan** · CAS RN 3380-34-5
+
+DSSTox assigns a unique substance identifier (**DTXSID**) to each curated substance record.
+
+Different names for triclosan lead to the same record. Use **DTXSID5032498** in the Dashboard, Modules and APIs.
+
+**DTXCID3012498** identifies the structure.
+:::
+::::
+
+::: notes
+
+The CTX chemical API supplies the structure and identifiers. Compare the lab’s CAS number with the record. Check for salts and mixtures before accepting a match.
+
+DSSTox assigns a curated substance identifier with a check digit. US EPA asks users to cite the Dashboard version. Some older identifiers may no longer resolve after the removal of untrusted and incomplete records in v2.7.
+
+Search for PFOS and open the match table. Show the Synonyms and Related Substances tabs. The synonym ranks are Valid, Good, Other, Alternate, and Deleted. Before v2.7, source mappings could link a CAS number to several substances.
+
+A full InChIKey distinguishes stereochemistry and charge. Its first block captures connectivity. MS-Ready processing removes salts and separates mixtures.
+:::
+
+## {#triclosans-executive-summary .interface pptx:background-image="images/executive-summary.png"}
+
+::: {.content-visible when-format="revealjs"}
+
+![](images/executive-summary.png){.nostretch fig-alt="CompTox Chemicals Dashboard Executive Summary for triclosan, including identity, physical properties, exposure and dose plots."}
+:::
+
+::: notes
+
+Check the name, structure, and DTXSID. Locate the oral and inhalation plots, screening levels, properties, and ToxCast results. Check the route, units, and underlying study before comparing values. Distinguish a missing value from a measured zero.
+
+Use the screenshot to orient the audience. Open the Dashboard and enlarge the oral dose plot for the discussion. Check the layout against the current release before the course.
+:::
+
+## Batch Search and Chemical Lists
+
+[Dashboard v2.9.0](https://comptox.epa.gov/dashboard/) covers **1,386,492 chemicals** and [**540 chemical lists**](https://comptox.epa.gov/dashboard/chemical-lists).
+
+::: {.cards revealjs:cols="2" pptx:cols="1"}
+::: card
+### Your Own List
+
+- Paste up to [10,000 search terms](https://comptox.epa.gov/dashboard/batch-search), one name or identifier per line.
+- Select properties and ToxValDB records for export.
+:::
+
+::: card
+### Dashboard Lists
+
+- Open a regulatory or monitoring list and check the inclusion criteria.
+- Send the list to Batch Search and review the matches.
+:::
+:::
+
+::: notes
+Counts from the Dashboard home page and Chemical Lists table, checked December 13, 2026. Export Excel for multiple worksheets or SDF for structures.
+
+The [US EPA Batch Search guide](https://www.epa.gov/comptox-tools/chemicals-dashboard-help-batch-search) gives the input limit in step 2. The number of results depends on the matches. Demonstrate a PFAS or ATSDR MRL list. Select ToxValDB, list membership, and physical properties. Show the Excel sheets and check that the fields you requested are present. Selecting MS-Ready SMILES can exclude MS-Ready formula and mass from an Excel export. Batch Search also accepts InChIKeys and searches by formula and monoisotopic mass.
+:::
+
+## Triclosan in ChemExpo
+
+:::: columns
+::: {.column width="62%"}
+![](images/chemexpo-triclosan.png){fig-alt="ChemExpo formulation categories for triclosan. Personal care has 242 entries and household cleaning has 11."}
+:::
+
+::: {.column width="38%"}
+[DTXSID5032498 in ChemExpo](https://comptox.epa.gov/chemexpo/chemical/DTXSID5032498/)
+
+**242** personal care entries
+
+**11** cleaning and household care entries
+
+Filter by product category to download the reported weight fractions.
+:::
+::::
+
+::: notes
+CPDat 4.1 lists products documented in source records. Check the date and formulation before assuming a product still contains triclosan. QSUR stands for quantitative structure–use relationship.
+
+Show a product search in CPDat and open ChemExpo at comptox.epa.gov/chemexpo. Compare a reported function with a QSUR prediction. Discuss what else you would need to estimate exposure, including frequency of use and the amount of product used.
+:::
+
+## Finding Chemicals for Comparison
+
+:::: columns
+::: {.column width="58%"}
+::: ladder
+1. Target chemical
+2. Close analogues
+3. Shared substructures
+4. Chemical class
+5. Structural alerts and QSAR predictions
+:::
+:::
+
+::: {.column width="42%"}
+**Similarity search**\
+Try a Tanimoto threshold of 0.85. Lower it to 0.6 and compare the matches.
+
+**Substructure search**\
+Find molecules with a shared feature.
+:::
+::::
+
+::: notes
+QSAR models predict activity from chemical structure. Check the model’s applicability domain for each prediction. Enter an identifier, draw a structure, or upload a list. If the target lacks data for an endpoint, explain why each analogue is relevant to that endpoint.
+
+Similar Compounds uses structural similarity. Related Substances includes salts, mixtures, and components. Both tabs can send records to Batch Search. A broader search finds more candidates, but structural similarity alone cannot establish that two chemicals share a hazard.
+
+The Modules are US EPA prototypes. Users must apply their own judgment. Results do not represent the agency’s position.
+
+For the demonstration, request at least ten structures. The example similarity range is 0.85 to 0.6 and the substructure range is 1.0 to 0.6. These settings illustrate how the search changes. Choose the final comparison set on chemical grounds.
+:::
+
+## Hazard Grades for Four Chemicals
+
+::: heatmap
+| Chemical | Acute | Skin / eye | Sensitization | Genotox | Repeat-dose | Cancer |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Chem 1 | [**H**]{.haz-h} | [**VH**]{.haz-vh} | [**H**]{.haz-h} | [M]{.haz-m} | [**M**]{.haz-m} | [I]{.haz-i} |
+| Chem 2 | [M]{.haz-m} | [H]{.haz-h} | [—]{.haz-nd} | [**L**]{.haz-l} | [M]{.haz-m} | [—]{.haz-nd} |
+| Chem 3 | [*M*]{.haz-m} | [—]{.haz-nd} | [*M*]{.haz-m} | [*L*]{.haz-l} | [—]{.haz-nd} | [*L*]{.haz-l} |
+| Chem 4 | [L]{.haz-l} | [*M*]{.haz-m} | [I]{.haz-i} | [—]{.haz-nd} | [—]{.haz-nd} | [—]{.haz-nd} |
+:::
+
+::: heatmap-key
+VH = very high · H = high · M = moderate · L = low · I = inconclusive · — = no data
+
+**Authoritative** records take priority over screening data, then *QSAR predictions*. The highest grade in the top available tier determines the result.
+:::
+
+::: notes
+
+These grades are illustrative. VH, H, M, and L mean very high, high, moderate, and low. I means inconclusive. A dash means no data. Compare the cancer column for chemicals 1 and 2. The first has inconclusive evidence and the second lacks data.
+
+Bold type marks an authoritative source such as ECHA CLP. Plain type marks screening data and italics mark a QSAR prediction. The grading criteria draw on the US EPA DfE Alternatives Assessment criteria (Vegosen and Martin 2020).
+:::
+
+## {#comparing-candidate-substitutes .interface}
+
+![](images/hazard-module.png){.nostretch fig-alt="Hazard Module comparison of candidate chemicals across endpoints, with color-coded grades."}
+
+::: notes
+Compare 4-chloro-2,3-xylenol (CAS RN 1570-76-9) with the other candidates. Open a cell to identify its source. Download the Excel export to see the underlying records. Compare the available evidence before ranking substitutes.
+:::
+
+## From a Dashboard List to the CTX APIs
+
+A monitoring program can rerun the same CTX API requests each quarter as its chemical list changes.
+
+::: {.cards revealjs:cols="2" pptx:cols="1"}
+::: card
+### Input
+
+Read the DTXSID column from the Dashboard export.
+:::
+::: card
+### Output
+
+Request chemical names and toxicity records in bulk. Keep unmatched IDs in the report.
+:::
+:::
+
+::: notes
+Save a dated copy of the inputs and API responses to track changes in the source data.
+
+Use GET for single lookups and POST for batches where supported. Check each endpoint’s batch limit. The APIs cover chemical, hazard, bioactivity, and exposure data. Request a key from ccte_api@epa.gov. The official US EPA clients are ctxR for R and ctx-python for Python.
+:::
+
+## CTX API Results for Two IDs in R
+
+```{r}
+#| label: lookup
+#| echo: true
+#| cache: true
+#| output: false
+library(ComptoxR)
+
+ids <- c("DTXSID7020182", "DTXSID7020192")
+
+detail <- ct_chemical_detail_search_by_dtxsid_bulk(ids)
+toxval <- ct_hazard_toxval_search_by_dtxsid_bulk(ids)
+```
+
+```{r}
+#| label: lookup-result
+#| echo: false
+#| comment: ""
+tibble(dtxsid = ids) %>%
+  left_join(select(detail, dtxsid, preferredName), by = "dtxsid") %>%
+  left_join(count(toxval, dtxsid), by = "dtxsid") %>%
+  transmute(DTXSID = dtxsid, Substance = coalesce(preferredName, "No match"),
+            ToxValDB = coalesce(n, 0L)) %>%
+  as.data.frame()
+```
+
+::: notes
+The output summarizes the two responses by requested ID. The second ID returned no chemical detail. Check the identifier before interpreting the zero.
+
+I use my unofficial R package, ComptoxR, for these examples. The official US EPA R client is ctxR. Install ComptoxR with `pak::pkg_install("seanthimons/ComptoxR")` and store the key as `ctx_api_key` in your local .Renviron. Record the package version with your analysis.
+:::
+
+## Triclosan in ToxCast Bioassays
+
+ToxCast assays measure how cells or molecular targets respond across a range of chemical concentrations.
+
+::: {.content-hidden when-format="revealjs"}
+```{r}
+#| label: hits-join
+#| echo: !expr knitr::is_html_output()
+#| output: false
+#| cache: true
+#| class-source: console
+hits <- ct_bioactivity_data_search_by_dtxsid('DTXSID5032498')
+ann  <- ct_bioactivity_assay() |>            # 1,600+ endpoints
+  select(aeid, intendedTargetFamily, cellViabilityAssay)
+
+joined <- hits |>
+  filter(hitc > 0.9) |>                      # hitc is continuous
+  left_join(ann, by = 'aeid') |>             # the whole trick
+  transmute(
+    target  = intendedTargetFamily,
+    kind    = if_else(cellViabilityAssay == 1, 'cytotox', 'target'),
+    hitc    = round(hitc, 2),
+    conc_uM = signif(maxMedConc, 2)) |>
+  filter(!is.na(target)) |>
+  arrange(conc_uM)
+```
+:::
+
+```{r}
+#| label: hits-ceiling
+#| include: false
+#| cache: true
+#| dependson: hits-join
+# Cytotoxicity ("burst") ceiling tcpl computes per chemical, plus counts for
+# the card text. Depends on `joined` from the hits-join chunk above.
+ceil <- ct_bioactivity_data_summary_search_by_dtxsid(
+  'DTXSID5032498')$cytotoxMedianUm
+n_target  <- sum(joined$kind == 'target', na.rm = TRUE)
+n_suspect <- sum(joined$kind == 'target' & joined$conc_uM >= ceil, na.rm = TRUE)
+```
+
+```r
+id <- "DTXSID5032498"
+hits <- ct_bioactivity_data_search_by_dtxsid(id)
+hits %>%
+  filter(hitc > 0.9) %>%
+  left_join(ct_bioactivity_assay(), by = "aeid")
+```
+
+For **`r n_suspect` of `r n_target` target hits**, the median response peaked at or above the estimated cytotoxicity threshold of **`r round(ceil)` µM**.
+
+::: notes
+Join on assay endpoint ID to identify target families and separate cell viability assays. The hit score cutoff of 0.9 is specific to this example.
+
+The calculation uses tcpl’s cytotoxicity estimate and the concentration at peak median response (maxMedConc). That concentration differs from AC50. We excluded rows with missing target families and counted nonviability assay hits with hitc above 0.9. The results depend on the invitrodb release.
+:::
+
+## Before You Use a Screening Result
+
+::: steps
+1. Confirm the substance and check the quality of the match.
+2. Trace each value to its source. Was it measured or predicted?
+3. Record the data version, access date, model, and screening threshold.
+4. Read the original study before using a value in a regulatory decision.
+:::
+
+::: notes
+US EPA advises users to apply their own judgment when interpreting Dashboard data. Show the DSSTox quality level, the OPERA or TEST applicability domain, and the ToxCast quality flags. Cite the Dashboard URL and version along with Williams et al. 2017.
+:::
+
+## CompTox Resources {.inverse}
+
+:::: columns
+::: column
+**Chemicals Dashboard**\
+[comptox.epa.gov/dashboard](https://comptox.epa.gov/dashboard)
+
+**Dashboard Training**\
+[epa.gov/comptox-tools](https://www.epa.gov/comptox-tools)
+
+**Cheminformatics Modules**\
+[cim.epa.gov](https://cim.epa.gov)\
+[User manual](https://www.epa.gov/comptox-tools/cheminformatics-modules-manual)
+
+**ChemExpo**\
+[comptox.epa.gov/chemexpo](https://comptox.epa.gov/chemexpo)
+:::
+
+::: column
+**CTX APIs**\
+[comptox.epa.gov/ctx-api](https://comptox.epa.gov/ctx-api)
+
+**Request an API Key**\
+[ccte_api@epa.gov](mailto:ccte_api@epa.gov)
+
+**Official US EPA Clients**\
+[ctxR](https://cran.r-project.org/package=ctxR) · [ctx-python](https://pypi.org/project/ctx-python/)
+
+**Unofficial R Client**\
+[ComptoxR](https://github.com/seanthimons/ComptoxR) by Sean Thimons
+
+**Communities of Practice**\
+[US EPA research webinars](https://www.epa.gov/research/epa-research-webinar-series)
+:::
+::::
+
+::: notes
+Open the Dashboard help page for training materials. The Modules manual covers the Search and Hazard modules. The CTX API documentation lists endpoints and request parameters.
+:::
+
+## R Examples {.inverse}
+
+## Triclosan Identifiers
+
+```{r}
+#| label: search-equal
+#| echo: true
+#| cache: true
+#| comment: ""
+ct_chemical_search_equal("triclosan") %>%
+  select(preferredName, casrn, dtxsid) %>%
+  as.data.frame()
+```
+
+Use the DTXSID to retrieve properties for the same substance.
+
+## Triclosan Properties
+
+```{r}
+#| label: property-summary
+#| echo: true
+#| cache: true
+#| comment: ""
+id <- "DTXSID5032498"
+ct_chemical_property_summary_search_by_dtxsid(
+  id
+) %>%
+  select(propName, measured = experimentalCount,
+         predicted = predictedCount) %>%
+  head(3) %>%
+  as.data.frame()
+```
+
+::: notes
+Compare the counts for boiling point and density. A zero in the measured column means the summary has no experimental observations for that property. The full response includes minimum, maximum, mean, and median values.
+:::
+
+## Triclosan Fate Data
+
+```{r}
+#| label: fate
+#| dependson: property-summary
+#| echo: true
+#| cache: true
+#| comment: ""
+ct_chemical_fate_search_by_dtxsid(id) %>%
+  transmute(propName,
+    measured = experimentalFateData != "",
+    predicted = predictedFateData != "") %>%
+  head(4) %>%
+  as.data.frame()
+```
+
+::: notes
+TRUE means the field contains a record. Open that record to see the value, units, and source. An empty field and a missing field appear as FALSE and NA, respectively.
+:::
+
+## Triclosan Toxicity Records
+
+```{r}
+#| label: toxval
+#| dependson: property-summary
+#| echo: true
+#| cache: true
+#| comment: ""
+ct_hazard_toxval_search_by_dtxsid(id) %>%
+  mutate(db = sub(".*: ", "", source)) %>%
+  count(db, toxvalType, sort = TRUE) %>%
+  head(5) %>%
+  as.data.frame()
+```
+
+::: notes
+The database name follows the colon in the source field. Each row counts records for one database and endpoint. Open the underlying records to check for repeated studies and different exposure routes.
+:::
+
+## Screening Disinfection Byproducts
+
+```{r}
+#| label: dbp-hazard
+#| cache: true
+#| prompt: true
+#| collapse: true
+#| comment: ""
+#| class-source: console
+#| echo: !expr 2:4
+invisible(chemi_server('https://cim-dev.sciencedataexperts.com/api'))  # development HCM; kept off the slide
+dbp <- ct_chemical_list_search_by_name(
+  'DBP', projection = 'chemicallistwithdtxsids', extract_dtxsids = TRUE)
+hazard <- chemi_hazard_bulk(dbp$dtxsid, format = 'raw')
+length(hazard$hazardChemicals)
+rm(hazard)  # ~80 MB; keep it out of the knitr cache
+invisible(chemi_server(NULL))
+```
+
+::: notes
+This example uses the development Hazard Comparison Module. The DBP list supplies the substance identifiers.
+:::
+
+## Thank You
+
+Sean Thimons\
+US EPA · Office of Water\
+Office of Wastewater Management\
+[thimons.sean@epa.gov](mailto:thimons.sean@epa.gov)\
+[github.com/seanthimons](https://github.com/seanthimons)
+
+![](images/us-epa-logo.png){.nostretch width=220px fig-alt="US EPA logo"}
