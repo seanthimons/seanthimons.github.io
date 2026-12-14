@@ -1,0 +1,216 @@
+---
+title: "Tidy Tuesday: Vancouver became a top-three filming city"
+author: "Sean Thimons"
+date: "2026-11-24"
+description: "In Wikidata's filming-location records, Vancouver went from one production in the 1960s to the third most common city in the 2000s and 2010s, behind only Los Angeles and New York City."
+categories:
+  - tidytuesday
+  - R
+  - film
+  - data-visualization
+execute:
+  freeze: auto
+---
+
+```{r}
+#| label: pseudo-hero-palette
+#| echo: false
+#| message: false
+#| fig-width: 10
+#| fig-height: 1.35
+#| fig-dpi: 300
+#| out-width: 100%
+
+library(ggplot2)
+vibrant <- as.character(paletteer::paletteer_d("khroma::vibrant"))[1:5]
+swatches <- data.frame(x = seq_along(vibrant), color = vibrant)
+ggplot(swatches, aes(x, 0, fill = color)) +
+  geom_tile(width = 1, height = 0.8) +
+  scale_fill_identity() +
+  annotate("text", x = 0.5, y = -0.73, label = "Palette: vibrant", hjust = 0, fontface = "bold") +
+  annotate("text", x = nrow(swatches) + 0.5, y = -0.73, label = "Source: khroma", hjust = 1) +
+  coord_cartesian(xlim = c(0.5, nrow(swatches) + 0.5), ylim = c(-0.95, 0.4), expand = FALSE) +
+  theme_void()
+```
+
+# Preface
+
+From the [TidyTuesday repository](https://github.com/rfordatascience/tidytuesday/tree/main/data/2026/2026-11-24).
+
+> This week we're exploring filming locations: where films and TV series were shot, as recorded on Wikidata. The data comes from [Movie Scene Map](https://moviescenemap.com/), a free map of filming locations that publishes its files under CC0. This cut keeps only Wikidata's "filming location" (P915) statements: 20,283 links between 12,134 films and series and 7,128 places in 130 countries.
+
+Everyone knows Los Angeles and New York are where movies get made. I wanted to know who sits behind them, and whether that list has changed. Vancouver is the one I'd have bet on.
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+#| code-fold: true
+
+library(tidyverse)
+library(tidytuesdayR)
+library(skimr)
+library(scales)
+```
+
+# Load the data
+
+```{r}
+#| label: raw-data-load
+#| output: false
+
+raw <- tidytuesdayR::tt_load("2026-11-24")
+locations <- raw$locations
+production_locations <- raw$production_locations
+productions <- raw$productions
+```
+
+# Exploratory Data Analysis
+
+```{r}
+#| label: eda-productions
+
+productions %>%
+  select(kind, year, n_locations) %>%
+  skim()
+
+locations %>% count(category, resolution)
+```
+
+There are 12,134 productions, and most are films. Most have exactly one filming place. Place records come in two kinds: `town` rows are whole cities, `exact` rows are specific buildings, streets or parks. A film shot at a Vancouver studio sits in an `exact` row, not under Vancouver. So I'm only counting the whole-city records, and Vancouver's real total is higher than what I'll show.
+
+# Which cities show up most, decade by decade?
+
+For each decade I counted distinct productions linked to each city, then divided by all productions with a release year and at least one place that decade. I started in the 1960s because the earlier decades have too few productions to give stable shares.
+
+```{r}
+#| label: city-shares
+
+links <- production_locations %>%
+  inner_join(productions, by = "production_id") %>%
+  inner_join(locations, by = "location_id") %>%
+  filter(!is.na(year), year >= 1960, year <= 2026) %>%
+  mutate(decade = floor(year / 10) * 10)
+
+decade_totals <- links %>%
+  distinct(production_id, decade) %>%
+  count(decade, name = "all_productions")
+
+city_names <- c("Los Angeles", "New York City", "Vancouver", "Toronto", "London", "Atlanta")
+
+city_shares <- links %>%
+  filter(resolution == "town", name %in% city_names) %>%
+  distinct(production_id, decade, name) %>%
+  count(decade, name, name = "n") %>%
+  left_join(decade_totals, by = "decade") %>%
+  mutate(share = n / all_productions)
+
+cat(sprintf("city_shares: %d rows, %d cols\n", nrow(city_shares), ncol(city_shares)))
+stopifnot("Plot data has 0 rows" = nrow(city_shares) > 0)
+
+city_shares %>%
+  filter(name == "Vancouver") %>%
+  select(decade, vancouver_productions = n, all_productions, share)
+
+city_rank <- links %>%
+  filter(resolution == "town") %>%
+  distinct(production_id, decade, name) %>%
+  count(decade, name) %>%
+  group_by(decade) %>%
+  slice_max(n, n = 3, with_ties = FALSE)
+
+city_rank %>% filter(decade >= 2000)
+```
+
+```{r}
+#| label: numbers-for-prose
+#| echo: false
+
+van <- city_shares %>% filter(name == "Vancouver") %>% arrange(decade)
+van_60 <- van %>% filter(decade == 1960)
+van_00 <- van %>% filter(decade == 2000)
+la_00 <- city_shares %>% filter(name == "Los Angeles", decade == 2000)
+van_10 <- van %>% filter(decade == 2010)
+la_10 <- city_shares %>% filter(name == "Los Angeles", decade == 2010)
+```
+
+Vancouver appears in `r van_60$n` of `r comma(van_60$all_productions)` productions from the 1960s. In the 2000s it appears in `r van_00$n` of `r comma(van_00$all_productions)`, or `r percent(van_00$share, 0.1)`, against `r percent(la_00$share, 0.1)` for Los Angeles. By whole-city records, Vancouver was third that decade, behind Los Angeles and New York City.
+
+```{r}
+#| label: fig-city-shares
+#| echo: false
+#| warning: false
+#| fig-width: 10
+#| fig-height: 6.2
+#| fig-dpi: 300
+#| fig-cap: "Share of productions with a whole-city filming record, by release decade. Vancouver is highlighted. The 2020s (hollow points, shaded) cover only 2020 to 2026 and look thinner in the data, so I don't read them as a decline."
+#| fig-alt: "Line chart of six cities' shares of filming records by decade from the 1960s to the 2020s. Vancouver rises from near zero in the 1960s to about 7.6 percent in the 2000s, third behind Los Angeles and New York City. The 2020s points are hollow and fall for every city."
+
+pal <- as.character(paletteer::paletteer_d("khroma::vibrant"))
+city_colors <- c(
+  "Vancouver" = pal[1], "Los Angeles" = pal[2], "New York City" = pal[3],
+  "Toronto" = pal[6], "London" = pal[4], "Atlanta" = "grey55"
+)
+ink <- "#1f1f1f"
+
+plot_data <- city_shares %>%
+  mutate(
+    focal = name == "Vancouver",
+    name = factor(name, levels = names(city_colors))
+  )
+
+label_data <- plot_data %>%
+  filter(decade == 2010) %>%
+  mutate(y = share + case_when(name == "Atlanta" ~ -0.0035, name == "Toronto" ~ 0.0035, TRUE ~ 0))
+
+p <- ggplot(plot_data, aes(decade, share, color = name, group = name)) +
+  annotate("rect", xmin = 2015, xmax = 2025, ymin = -Inf, ymax = Inf, fill = "grey90") +
+  annotate("text", x = 2020, y = 0.145, label = "2020–2026\npartial decade", size = 3.2, color = "grey35", lineheight = 0.95) +
+  geom_line(data = ~ filter(.x, decade <= 2010, !focal), linewidth = 0.9, alpha = 0.8) +
+  geom_line(data = ~ filter(.x, decade <= 2010, focal), linewidth = 1.8) +
+  geom_point(data = ~ filter(.x, decade <= 2010), aes(size = focal), show.legend = FALSE) +
+  geom_point(data = ~ filter(.x, decade == 2020), shape = 21, fill = "white", size = 2.6, stroke = 1.1) +
+  geom_text(data = label_data, aes(x = 2011, y = y, label = name, fontface = ifelse(focal, "bold", "plain")),
+            hjust = 0, size = 3.7, show.legend = FALSE) +
+  annotate("segment", x = 1996, xend = 1999.4, y = 0.086, yend = 0.078, color = pal[1], linewidth = 0.5) +
+  annotate("text", x = 1995.5, y = 0.086, hjust = 1, vjust = 0.5, size = 3.7, color = pal[1], fontface = "bold", lineheight = 1,
+           label = "Vancouver, 2000s:\n193 productions, 7.6%") +
+  scale_color_manual(values = city_colors, guide = "none") +
+  scale_size_manual(values = c(`FALSE` = 1.8, `TRUE` = 3.2)) +
+  scale_x_continuous(breaks = seq(1960, 2020, 10), labels = function(x) paste0(x, "s"), limits = c(1958, 2026)) +
+  scale_y_continuous(labels = label_percent(accuracy = 1), expand = expansion(mult = c(0.02, 0.05))) +
+  labs(
+    title = "Vancouver went from one production to third place",
+    subtitle = "Share of productions linked to each city on Wikidata, by release decade",
+    x = NULL, y = "Share of that decade's productions",
+    caption = "Source: TidyTuesday 2026-11-24 (Movie Scene Map / Wikidata P915). Whole-city records only; a film can list several cities."
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", size = 18, color = ink),
+    plot.title.position = "plot",
+    plot.subtitle = element_text(color = "grey30", margin = margin(b = 10)),
+    plot.caption = element_text(color = "grey40", size = 9, hjust = 0),
+    plot.caption.position = "plot",
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.major.y = element_line(color = "grey88", linewidth = 0.4),
+    axis.text = element_text(color = ink),
+    plot.margin = margin(10, 16, 8, 10)
+  )
+
+p
+```
+
+Los Angeles and New York City held the top two spots in every decade from the 1970s through the 2010s. Toronto followed Vancouver up in the 1990s and 2000s, then lost ground, and London and Atlanta moved up in the 2010s. Vancouver peaked in the 2000s and had slipped by the 2010s, though it still held third place.
+
+::: {.callout-note}
+## What this data can and can't say
+A record means a production lists that place as a filming location on Wikidata. It doesn't say how much of the production was shot there, and it doesn't say what the place stands in for. Vancouver is known for playing other cities, and nothing in these files shows that. Wikidata is also edited by volunteers, so well-known productions and recent ones are better covered than obscure ones, and the 2020s are clearly incomplete.
+:::
+
+# Final thoughts and takeaways
+
+Vancouver went from a footnote to a regular third place in about 40 years, and I'd bet that's tax credits and a favorable exchange rate more than anything about the city itself. The data can't test that. It only shows the listing pattern.
+
+What I'd want next is the exact-place records rolled up to the city they sit in, so a studio lot counts toward its city. That would fix the undercounting I noted earlier and might change the order of the middle cities. I'd also want to know why every city's share falls so sharply in the 2020s, because I don't have a good answer yet.
