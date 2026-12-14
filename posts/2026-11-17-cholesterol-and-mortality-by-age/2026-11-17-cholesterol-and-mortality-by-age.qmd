@@ -1,0 +1,164 @@
+---
+title: "Tidy Tuesday: Does the cholesterol U-curve change with age?"
+author: "Sean Thimons"
+date: "2026-11-17"
+description: "In linked NHANES data, low total cholesterol was associated with higher mortality at every age I checked. The high end was less consistent, and the analysis found no reason to draw a line at 60."
+categories:
+  - tidytuesday
+  - R
+  - health
+  - data-visualization
+execute:
+  freeze: auto
+---
+
+```{r}
+#| label: pseudo-hero-palette
+#| echo: false
+#| message: false
+#| fig-width: 10
+#| fig-height: 1.35
+#| fig-dpi: 300
+#| out-width: 100%
+
+library(ggplot2)
+antique <- as.character(paletteer::paletteer_d("rcartocolor::Antique"))
+swatches <- data.frame(x = seq_along(antique), color = antique)
+ggplot(swatches, aes(x, 0, fill = color)) +
+  geom_tile(width = 1, height = 0.8) +
+  scale_fill_identity() +
+  annotate("text", x = 0.5, y = -0.73, label = "Palette: Antique", hjust = 0, fontface = "bold") +
+  annotate("text", x = nrow(swatches) + 0.5, y = -0.73, label = "Source: rcartocolor", hjust = 1) +
+  coord_cartesian(xlim = c(0.5, nrow(swatches) + 0.5), ylim = c(-0.95, 0.4), expand = FALSE) +
+  theme_void()
+```
+
+The first plot I made had two age bands. One looked like a U, the other didn't. That's a neat result if you're willing to pretend the boundary at 60 came from the data. It came from me.
+
+The question comes from [a Korean cohort study](https://doi.org/10.1038/s41598-018-38461-y) that found higher death rates at both ends of the total-cholesterol range. This week's [TidyTuesday data](https://github.com/rfordatascience/tidytuesday/tree/main/data/2026/2026-11-17) links NHANES exams to mortality records through 2019. I wanted to see what happens to the curve if I let it change with age instead of chopping age in two.
+
+```{r}
+#| label: run-analysis
+#| echo: false
+#| message: false
+#| output: false
+source("analysis.R", local = knitr::knit_global())
+ink <- "#272117"
+rust <- "#855931"
+blue <- "#346B78"
+style <- theme_minimal(base_size = 12) + theme(
+  plot.title = element_text(face = "bold", color = ink),
+  plot.title.position = "plot", panel.grid.minor = element_blank(),
+  panel.grid.major.x = element_blank(), strip.text = element_text(face = "bold"),
+  legend.position = "bottom", legend.title = element_blank(),
+  axis.title = element_text(color = ink), plot.margin = margin(8, 16, 8, 8)
+)
+hr_text <- function(d) sprintf("%.2f (%.2f to %.2f)", d$hr, d$lower, d$upper)
+point <- function(a, c) hr_text(filter(main_points, age == a, total_chol == c))
+```
+
+## The low end is the clearer result
+
+I used `r scales::comma(nrow(primary$variables))` participants aged 40 to 79 from the 2003–2018 surveys, with `r scales::comma(sum(primary$variables$died))` deaths. The Cox model uses the exam weights, survey strata, and clusters. It fits smooth curves for age and total cholesterol and lets their shapes interact. I adjusted for sex and allowed a separate baseline hazard for each survey cycle. The chart compares people of the **same age** against a reference of 220 mg/dL. That number is a comparison point, not a cholesterol target.
+
+```{r}
+#| label: fig-age-curves
+#| echo: false
+#| fig-width: 9
+#| fig-height: 6.8
+#| fig-dpi: 300
+#| fig-cap: "Survey-weighted estimates for four ages at the baseline exam. The horizontal rule marks the same hazard as 220 mg/dL at that age. Shading gives pointwise 95% confidence intervals."
+#| fig-alt: "Four cholesterol versus mortality hazard curves at ages 45, 55, 65 and 75. The low end rises in every panel, while the right end varies by age and is less precisely estimated."
+
+labels <- function(v) factor(paste("Age", v), levels = paste("Age", ages))
+ggplot(mutate(curves, panel = labels(age)), aes(total_chol, hr)) +
+  geom_vline(xintercept = 220, color = "grey65", linetype = "dotted") +
+  geom_hline(yintercept = 1, color = "grey45", linetype = "dashed") +
+  geom_ribbon(aes(ymin = lower, ymax = upper), fill = antique[3], alpha = 0.6) +
+  geom_line(color = rust, linewidth = 1) +
+  geom_point(data = mutate(filter(main_points, total_chol != 220), panel = labels(age)),
+             color = rust, size = 2.2) +
+  facet_wrap(vars(panel), ncol = 2) +
+  scale_y_log10(breaks = c(0.5, 1, 2, 4, 8), labels = scales::label_number(suffix = "×")) +
+  scale_x_continuous(breaks = c(130, 175, 220, 280)) +
+  labs(title = "The low end rises in all four panels",
+       x = "Total cholesterol (mg/dL)", y = "Mortality hazard vs. 220 mg/dL") + style
+```
+
+At 130 mg/dL, the estimated mortality hazard was higher at all four ages shown. At 280 mg/dL, it was `r point(55, 280)` times the reference at age 55, `r point(65, 280)` at 65, and `r point(75, 280)` at 75. The estimate at 75 is below one, but the interval includes one. I wouldn't read that as evidence that high cholesterol was protective.
+
+The 280-versus-220 contrast was `r hr_text(high_age_change)` times as large at 55 as at 75. The joint test also found evidence that the curve varied with age (design-based Wald *p* = `r sprintf("%.3f", interaction_test$p)`). That's a comparison of curves, not a test for a change point at 60. The panels show relative hazards within age, not which age had more deaths.
+
+## What happens if follow-up starts two years later?
+
+People who were already ill at the exam might have had both lower cholesterol and a higher chance of dying soon afterward. To check whether the low-end association rests on those early deaths, I started a second analysis at month 24. It includes only people still alive and observed past that point, and it counts only the follow-up after month 24. I compared it with a baseline model from the same survey cycles, leaving out 2017–2018 in both fits because many participants in that cycle could not reach the landmark before follow-up ended.
+
+```{r}
+#| label: fig-sensitivity
+#| echo: false
+#| fig-width: 9
+#| fig-height: 7.1
+#| fig-dpi: 300
+#| fig-cap: "Each dot compares 130 or 280 mg/dL with 220 mg/dL at the indicated age. Bars are pointwise 95% confidence intervals. The last two rows in each panel use the same survey cycles, so their difference isolates the change in when follow-up begins and who is eligible at that point."
+#| fig-alt: "Eight forest plot panels compare hazard ratios across five fits. At 130 mg/dL, all estimates are higher than one. At 280 mg/dL, estimates vary by age and follow-up window."
+
+sensitivity_order <- unique(sensitivity_points$analysis)
+comparison <- sensitivity_points %>%
+  mutate(analysis = factor(analysis, levels = rev(sensitivity_order)), age = labels(age),
+         marker = factor(paste(total_chol, "vs. 220 mg/dL")))
+ggplot(comparison, aes(hr, analysis)) +
+  geom_vline(xintercept = 1, linetype = "dashed", color = "grey45") +
+  geom_linerange(aes(xmin = lower, xmax = upper), color = "grey48", linewidth = 0.5) +
+  geom_point(aes(color = marker), size = 2.3, show.legend = FALSE) +
+  facet_grid(age ~ marker) +
+  scale_color_manual(values = c(rust, blue)) +
+  scale_x_log10(breaks = c(0.5, 1, 2, 4), labels = scales::label_number(suffix = "×")) +
+  labs(title = "The low-end association survives restarting the clock",
+       x = "Mortality hazard ratio", y = NULL) + style +
+  theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(size = 8),
+        panel.spacing.y = grid::unit(0.75, "lines"))
+```
+
+The low-end association stayed after month 24. That doesn't rule out illness affecting cholesterol before the exam. It does show the association isn't confined to people who died in the first two years.
+
+Adding the 1999–2002 cycles with [CDC's four-year exam weights](https://wwwn.cdc.gov/nchs/nhanes/tutorials/weighting.aspx) didn't change the broad pattern. The high end was more sensitive. At 65, the estimate for 280 mg/dL was 1.16 over all follow-up, 1.48 when I stopped counting at five years, and `r hr_text(simple_high_65)` with a simpler curve. I treat the Cox estimates as summaries over the follow-up used, not as ratios that necessarily hold at every point in time.
+
+## The same total can hide a different lipid profile
+
+I fit a second model with separate curves for HDL and non-HDL cholesterol. Then I held the total at 220 mg/dL and compared different splits at age 60. The reference profile was HDL 55 and non-HDL 165. HDL 40 and non-HDL 180 had an estimated hazard `r hr_text(filter(lipid_comparison, hdl == 40))` times that reference. The other two profiles were harder to distinguish from it.
+
+```{r}
+#| label: fig-lipid-split
+#| echo: false
+#| fig-width: 8
+#| fig-height: 3.4
+#| fig-dpi: 300
+#| fig-cap: "Model estimates for four lipid profiles, each totaling 220 mg/dL, at age 60. The reference profile is HDL 55 plus non-HDL 165. Changing the split here describes a comparison between profiles, not what would happen if someone changed their HDL."
+#| fig-alt: "The HDL 40 and non-HDL 180 profile has a higher estimated hazard than the reference profile. The profiles with HDL 70 and 80 have intervals that include the reference."
+
+lipid_chart <- lipid_comparison %>%
+  mutate(profile = reorder(sprintf("HDL %d + non-HDL %d", hdl, non_hdl), -hdl))
+ggplot(lipid_chart, aes(hr, profile)) +
+  geom_vline(xintercept = 1, linetype = "dashed", color = "grey45") +
+  geom_linerange(aes(xmin = lower, xmax = upper), color = "grey45", linewidth = 0.65) +
+  geom_point(aes(color = hdl == 40), size = 3, show.legend = FALSE) +
+  scale_color_manual(values = c(blue, rust)) +
+  scale_x_log10(breaks = c(0.8, 1, 1.25, 1.5), labels = scales::label_number(suffix = "×")) +
+  labs(title = "Four ways to get the same total cholesterol",
+       x = "Mortality hazard relative to HDL 55 + non-HDL 165", y = NULL) + style
+```
+
+The result I trust most is narrower than the one I started with. At the low end of total cholesterol, mortality was higher in every age comparison shown, even after the two-year restart. At the high end, the estimate depended on age and how long I followed people. This is an observational comparison based on a single baseline measure. The release doesn't let me adjust for smoking or statin use, so it doesn't tell me what would happen if someone raised or lowered their cholesterol.
+
+## Reproduce the estimates
+
+The model uses `survey::svycoxph()` with natural cubic splines. The intervals use the covariance matrix from the survey design and are pointwise, not simultaneous. I held the knots fixed across the cohort and follow-up checks, then used fewer knots as a separate check. I placed events and censoring at the midpoint of their recorded follow-up month. The lipid split fit is exploratory and assumes separate additive HDL and non-HDL terms on the log-hazard scale.
+
+```{r}
+#| label: analysis-source
+#| eval: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "Show the R analysis"
+#| file: analysis.R
+```
