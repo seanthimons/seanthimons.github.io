@@ -221,6 +221,31 @@ local function revealjs_backgrounds()
   }
 end
 
+-- Pandoc otherwise flattens the search tiers into a numbered list.
+local function pptx_ladder(div)
+  if not div.classes:includes("ladder") then return end
+  local shapes = {}
+  local colors = { "00583B", "00704B", "2C8058", "F3BC60", "AD462C" }
+  local function bar(i, text, width, fill, ink, size)
+    local label = pandoc.utils.stringify(text):gsub("&", "&amp;"):gsub("<", "&lt;")
+    local background = fill and ('<a:solidFill><a:srgbClr val="' .. fill .. '"/></a:solidFill>') or '<a:noFill/>'
+    shapes[i] = string.format([[
+      <p:sp><p:nvSpPr><p:cNvPr id="%d" name="Search tier %d"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+      <p:spPr><a:xfrm><a:off x="%d" y="%d"/><a:ext cx="%d" cy="780000"/></a:xfrm>
+      <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>%s<a:ln><a:noFill/></a:ln></p:spPr>
+      <p:txBody><a:bodyPr anchor="ctr"/><a:lstStyle/><a:p><a:pPr algn="ctr"/>
+      <a:r><a:rPr sz="%d" b="%d"><a:solidFill><a:srgbClr val="%s"/></a:solidFill></a:rPr>
+      <a:t>%s</a:t></a:r></a:p></p:txBody></p:sp>]],
+      10+i, i, (12192000-width)/2, 1100000+(i-1)*895000, width, background,
+      size, fill and 1 or 0, ink, label)
+  end
+  for i, tier in ipairs(div.content[1].content) do
+    bar(i, tier, 3500000+i*1350000, colors[i], i == 4 and "13241B" or "FFFFFF", 2500)
+  end
+  bar(6, div.content[2], 11500000, nil, "13241B", 2200)
+  return pandoc.RawBlock("openxml", table.concat(shapes))
+end
+
 -- Reuse Pandoc's editable table and the reference slide's geometry. The
 -- PowerPoint writer ignores the CSS classes that color the HTML cells.
 local function pptx_heatmap(div)
@@ -236,14 +261,15 @@ local function pptx_heatmap(div)
       <a:ext cx="11328400" cy="1640000"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/>]]
       .. table.concat(paragraphs) .. '</p:txBody></p:sp>')
   end
-  if not div.classes:includes("heatmap") then return end
+  local results = div.classes:includes("result-table")
+  if not results and not div.classes:includes("heatmap") then return end
   -- Allocate space by endpoint label so longer headings fit on one line.
   local tbl = div.content[1]
   local specs = tbl.colspecs
   local widths = { Chemical = .13, Acute = .10, ["Skin / eye"] = .13,
     Sensitization = .21, Genotox = .13, ["Repeat-dose"] = .18, Cancer = .12 }
   for i, cell in ipairs(tbl.head.rows[1].cells) do
-    specs[i][2] = widths[pandoc.utils.stringify(cell.contents)]
+    specs[i][2] = results and ({ .44, .26, .30 })[i] or widths[pandoc.utils.stringify(cell.contents)]
   end
   tbl.colspecs = specs
   local fills = { VH = "842F20", H = "F6B098", M = "FAE6AE", L = "BDE4D6",
@@ -253,6 +279,12 @@ local function pptx_heatmap(div)
   for _, entry in ipairs(archive.entries) do
     if entry.path == "ppt/slides/slide1.xml" then
       local frame = assert(entry:contents():match("<p:graphicFrame>.-</p:graphicFrame>"))
+      -- Leave the upper half for the API request and its short introduction.
+      if results then
+        local rows = #tbl.bodies[1].body + 1
+        frame = frame:gsub('(<a:off x="%d+" y=")%d+', '%1' .. 4100000)
+        frame = frame:gsub('(<a:ext cx="%d+" cy=")%d+', '%1' .. (rows * 650000))
+      end
       -- Drop the Office accent style, including its blue header and banding.
       frame = frame:gsub("<a:tblPr.-</a:tblPr>", "<a:tblPr/>")
       local ink = '<a:solidFill><a:srgbClr val="000000"/></a:solidFill>'
@@ -262,13 +294,16 @@ local function pptx_heatmap(div)
         row = row + 1
         local weight = row == 1 and 19050 or 6350
         local rule = '<a:lnB w="' .. weight .. '">' .. ink .. '</a:lnB>'
-        xml = xml:gsub('<a:tr h="0">', '<a:tr h="750000">')
+        xml = xml:gsub('<a:tr h="0">', results and '<a:tr h="650000">' or '<a:tr h="750000">')
         local col = 0
         return (xml:gsub("<a:tc>.-</a:tc>", function(cell)
           col = col + 1
           local label = row == 1 or col == 1
           local grade = cell:match("<a:t>(.-)</a:t>")
           local fill = not label and fills[grade]
+          if results then
+            fill = row == 1 and "00583B" or (row % 2 == 0 and "ECF5EF" or "FFFFFF")
+          end
           local background = fill and ('<a:solidFill><a:srgbClr val="' .. fill .. '"/></a:solidFill>') or paper
           local props = '<a:tcPr anchor="ctr"><a:lnL><a:noFill/></a:lnL>' ..
             '<a:lnR><a:noFill/></a:lnR><a:lnT><a:noFill/></a:lnT>' ..
@@ -276,8 +311,8 @@ local function pptx_heatmap(div)
           -- Preserve bold and italic source markings, with white text on dark red.
           cell = cell:gsub('<a:rPr(.-)/>', function(attrs)
             if label then attrs = ' b="1"' end
-            local color = grade == "VH" and paper or ink
-            local size = row == 1 and 2000 or 2200
+            local color = (grade == "VH" or (results and row == 1)) and paper or ink
+            local size = results and 2400 or (row == 1 and 2000 or 2200)
             return '<a:rPr' .. attrs .. ' sz="' .. size .. '">' .. color .. '</a:rPr>'
           end)
           return (cell:gsub('<a:tcPr%s*/>', ''):gsub('</a:tc>', props .. '</a:tc>'))
@@ -290,7 +325,7 @@ local function pptx_heatmap(div)
 end
 
 if quarto.doc.is_format("pptx") then
-  return { { Div = pptx_heatmap }, { Div = pptx_grid }, { Div = pptx_column_order }, { Pandoc = pptx_check_slides } }
+  return { { Div = pptx_ladder }, { Div = pptx_heatmap }, { Div = pptx_grid }, { Div = pptx_column_order }, { Pandoc = pptx_check_slides } }
 elseif quarto.doc.is_format("revealjs") then
   return { { Div = html_grid }, revealjs_backgrounds() }
 elseif quarto.doc.is_format("html") then

@@ -26,6 +26,15 @@ options(width = 72, pillar.advice = FALSE)
 # Triclosan's bioactivity pull can exceed the 30 s default; lift the cap so the
 # cache-building render does not time out. Set every render (not cached).
 options(comptoxr_native.request = list(timeout = Inf))
+# PowerPoint crops background images to fill the slide. Center the full HCM
+# capture on a 16:9 canvas so the legend and outer columns remain visible.
+if (knitr::pandoc_to() == "pptx") {
+  hcm <- magick::image_read("images/hazard-module.png")
+  height <- magick::image_info(hcm)$height
+  canvas <- sprintf("%dx%d", round(height * 16 / 9), height)
+  magick::image_extent(hcm, canvas, gravity = "center", color = "white") %>%
+    magick::image_write("images/hazard-wide.png")
+}
 ```
 
 ## Disclaimer
@@ -204,27 +213,17 @@ CPDat 4.1 lists products documented in source records. Check the date and formul
 Show a product search in CPDat and open ChemExpo at comptox.epa.gov/chemexpo. Compare a reported function with a QSUR prediction. Discuss what else you would need to estimate exposure, including frequency of use and the amount of product used.
 :::
 
-## Finding Chemicals for Comparison
+## Finding Evidence When Data Are Limited
 
-:::: columns
-::: {.column width="58%"}
 ::: ladder
 1. Target chemical
 2. Close analogues
 3. Shared substructures
-4. Chemical class
+4. Chemical category or class
 5. Structural alerts and QSAR predictions
-:::
-:::
 
-::: {.column width="42%"}
-**Similarity search**\
-Try a Tanimoto threshold of 0.85. Lower it to 0.6 and compare the matches.
-
-**Substructure search**\
-Find molecules with a shared feature.
+Broader searches find more candidates with less specific evidence.
 :::
-::::
 
 ::: notes
 QSAR models predict activity from chemical structure. Check the model’s applicability domain for each prediction. Enter an identifier, draw a structure, or upload a list. If the target lacks data for an endpoint, explain why each analogue is relevant to that endpoint.
@@ -260,9 +259,11 @@ These grades are illustrative. VH, H, M, and L mean very high, high, moderate, a
 Bold type marks an authoritative source such as ECHA CLP. Plain type marks screening data and italics mark a QSAR prediction. The grading criteria draw on the US EPA DfE Alternatives Assessment criteria (Vegosen and Martin 2020).
 :::
 
-## {#comparing-candidate-substitutes .interface}
+## {#comparing-candidate-substitutes .interface pptx:background-image="images/hazard-wide.png"}
 
+::: {.content-visible when-format="revealjs"}
 ![](images/hazard-module.png){.nostretch fig-alt="Hazard Module comparison of candidate chemicals across endpoints, with color-coded grades."}
+:::
 
 ::: notes
 Compare 4-chloro-2,3-xylenol (CAS RN 1570-76-9) with the other candidates. Open a cell to identify its source. Download the Excel export to see the underlying records. Compare the available evidence before ranking substitutes.
@@ -324,9 +325,7 @@ The output summarizes the two responses by requested ID. The second ID returned 
 I use my unofficial R package, ComptoxR, for these examples. The official US EPA R client is ctxR. Install ComptoxR with `pak::pkg_install("seanthimons/ComptoxR")` and store the key as `ctx_api_key` in your local .Renviron. Record the package version with your analysis.
 :::
 
-## Triclosan in ToxCast Bioassays
-
-ToxCast assays measure how cells or molecular targets respond across a range of chemical concentrations.
+## Triclosan Hits in ToxCast
 
 ::: {.content-hidden when-format="revealjs"}
 ```{r}
@@ -365,17 +364,41 @@ n_target  <- sum(joined$kind == 'target', na.rm = TRUE)
 n_suspect <- sum(joined$kind == 'target' & joined$conc_uM >= ceil, na.rm = TRUE)
 ```
 
+```{r}
+#| label: hit-counts
+#| include: false
+hit_rows <- hits %>%
+  filter(hitc > 0.9) %>%
+  left_join(ann, by = "aeid") %>%
+  filter(!is.na(intendedTargetFamily))
+by_type <- hit_rows %>%
+  group_by(cellViabilityAssay) %>%
+  summarise(records = n(), endpoints = n_distinct(aeid))
+target_hits <- filter(by_type, cellViabilityAssay == 0)
+viability_hits <- filter(by_type, cellViabilityAssay == 1)
+```
+
+For triclosan, **`r nrow(hit_rows)` records** had a hit score above 0.9. They represent **`r n_distinct(hit_rows$aeid)` distinct assay endpoints**.
+
 ```r
 id <- "DTXSID5032498"
 hits <- ct_bioactivity_data_search_by_dtxsid(id)
-hits %>%
-  filter(hitc > 0.9) %>%
+hits %>% filter(hitc > 0.9) %>%
   left_join(ct_bioactivity_assay(), by = "aeid")
 ```
 
-For **`r n_suspect` of `r n_target` target hits**, the median response peaked at or above the estimated cytotoxicity threshold of **`r round(ceil)` µM**.
+::: result-table
+| Assay type | Hit records | Distinct endpoints |
+|:--|--:|--:|
+| Target | `r target_hits$records` | `r target_hits$endpoints` |
+| Cell viability | `r viability_hits$records` | `r viability_hits$endpoints` |
+:::
 
 ::: notes
+ToxCast assays measure how cells or molecular targets respond across a range of concentrations. For each assay type, count rows with n() and unique endpoint identifiers with n_distinct(aeid).
+
+For **`r n_suspect` of `r n_target` target hits**, the median response peaked at or above the estimated cytotoxicity threshold of **`r round(ceil)` µM**.
+
 Join on assay endpoint ID to identify target families and separate cell viability assays. The hit score cutoff of 0.9 is specific to this example.
 
 The calculation uses tcpl’s cytotoxicity estimate and the concentration at peak median response (maxMedConc). That concentration differs from AC50. We excluded rows with missing target families and counted nonviability assay hits with hitc above 0.9. The results depend on the invitrodb release.
@@ -510,27 +533,36 @@ ct_hazard_toxval_search_by_dtxsid(id) %>%
 The database name follows the colon in the source field. Each row counts records for one database and endpoint. Open the underlying records to check for repeated studies and different exposure routes.
 :::
 
-## Screening Disinfection Byproducts
+## Hazard Data for Disinfection Byproducts
 
 ```{r}
-#| label: dbp-hazard
-#| cache: true
-#| prompt: true
-#| collapse: true
-#| comment: ""
-#| class-source: console
-#| echo: !expr 2:4
-invisible(chemi_server('https://cim-dev.sciencedataexperts.com/api'))  # development HCM; kept off the slide
-dbp <- ct_chemical_list_search_by_name(
-  'DBP', projection = 'chemicallistwithdtxsids', extract_dtxsids = TRUE)
-hazard <- chemi_hazard_bulk(dbp$dtxsid, format = 'raw')
-length(hazard$hazardChemicals)
-rm(hazard)  # ~80 MB; keep it out of the knitr cache
-invisible(chemi_server(NULL))
+#| label: dbp-coverage
+#| include: false
+dbp_records <- read.csv("dbp-coverage.csv")
+stopifnot(!anyDuplicated(dbp_records$dtxsid))
+n_dbp <- nrow(dbp_records)
+with_data <- colSums(select(dbp_records, -dtxsid) > 0)
 ```
 
+Of **`r n_dbp` chemicals** on the Dashboard’s DBP list, **`r with_data["carcinogenicity"]`** had a carcinogenicity record in the Hazard Comparison Module.
+
+```r
+dbp <- ct_chemical_list_search_by_name(
+  "DBP", projection = "chemicallistwithdtxsids",
+  extract_dtxsids = TRUE)
+chemi_hazard_bulk(dbp$dtxsid, format = "raw")
+```
+
+::: result-table
+| Endpoint | With records | No records |
+|:--|--:|--:|
+| Acute oral toxicity | `r with_data["acuteMammalianOral"]` | `r n_dbp - with_data["acuteMammalianOral"]` |
+| Chronic aquatic toxicity | `r with_data["chronicAquatic"]` | `r n_dbp - with_data["chronicAquatic"]` |
+| Carcinogenicity | `r with_data["carcinogenicity"]` | `r n_dbp - with_data["carcinogenicity"]` |
+:::
+
 ::: notes
-This example uses the development Hazard Comparison Module. The DBP list supplies the substance identifiers.
+This example uses the development Hazard Comparison Module. Match the returned identifiers to the requested DTXSIDs. Count a chemical once for each endpoint where its records list contains at least one entry, including predictions. A chemical may appear in several rows. These counts describe coverage in this response. They do not indicate a hazard grade or the number of studies.
 :::
 
 ## Thank You

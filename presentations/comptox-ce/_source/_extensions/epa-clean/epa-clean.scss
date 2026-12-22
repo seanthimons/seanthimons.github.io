@@ -353,7 +353,7 @@ $code-block-font-size: 36px;
   }
 }
 
-// Ladder: widening bars on a sequential green ramp, narrow/specific first.
+// Widen the search from the target to the full chemical class.
 .reveal .ladder > ol {
   list-style: none;
   margin: 0;
@@ -372,13 +372,13 @@ $code-block-font-size: 36px;
     margin: 0;
     background: $accent;
   }
-  > li:nth-child(1) { width: 40%; }
-  > li:nth-child(2) { width: 52%; background: #2A7D55; }
-  > li:nth-child(3) { width: 64%; background: #397A55; }
-  > li:nth-child(4) { width: 76%; background: #8DBA9F; color: $ink; }
-  > li:nth-child(5) { width: 88%; background: #C3DDCC; color: $ink; }
-  > li:nth-child(n+6) { width: 100%; background: $surface; color: $ink; }
+  > li:nth-child(1) { width: 36%; background: #00583b; }
+  > li:nth-child(2) { width: 48%; background: #00704b; }
+  > li:nth-child(3) { width: 60%; background: #2c8058; }
+  > li:nth-child(4) { width: 72%; background: #f3bc60; color: $ink; }
+  > li:nth-child(5) { width: 84%; background: #ad462c; }
 }
+.reveal .ladder > p { text-align: center; }
 
 // Code blocks: tinted, no border. ```{.r .console}: deep forest ink.
 .reveal div.sourceCode pre code,
@@ -447,3 +447,11 @@ $code-block-font-size: 36px;
   img { display: block; width: 100%; height: 1080px; max-height: none; max-width: none; object-fit: contain; margin: 0; }
 }
 .reveal .slides #hazard-grades-for-four-chemicals p { font-size: 40px; }
+
+.reveal .result-table {
+  table { width: 100%; margin-top: 32px; font-size: 48px; }
+  th, td { padding: .2em .45em; }
+  th { background: #00583b; color: white; }
+  td:first-child { font-weight: 700; }
+  tbody tr:nth-child(odd) { background: #ecf5ef; }
+}
