@@ -1,0 +1,347 @@
+---
+title: "Tidy Tuesday: Most modern apparition claims never get a ruling"
+author: "Sean Thimons"
+date: "2026-12-01"
+description: "In this week's Catholic miracles data, every Marian apparition with a usable year before 1900 is listed as approved. Of the 555 claims from 1900 on, 83% have no decision and only 8 are approved."
+categories:
+  - tidytuesday
+  - R
+  - religion
+  - data-visualization
+execute:
+  freeze: auto
+---
+
+```{r}
+#| label: pseudo-hero-palette
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 10
+#| fig-height: 1.35
+#| out-width: 100%
+#| dpi: 300
+
+library(ggplot2)
+library(paletteer)
+library(tibble)
+
+palette_name   <- "Nattier"
+palette_source <- "MetBrewer"
+palette_type   <- "discrete"
+palette_id     <- paste0(palette_source, "::", palette_name)
+
+hero_swatches <- rep_len(as.character(paletteer::paletteer_d(palette_id, n = 5)), 5)
+
+swatch_df <- tibble(
+  idx  = seq_along(hero_swatches),
+  xmin = seq_along(hero_swatches) - 1,
+  xmax = seq_along(hero_swatches),
+  fill = hero_swatches
+)
+
+p_hero <- ggplot(swatch_df) +
+  geom_rect(
+    aes(xmin = xmin, xmax = xmax, ymin = 0, ymax = 1, fill = fill),
+    color = NA,
+    show.legend = FALSE
+  ) +
+  scale_fill_identity() +
+  annotate(
+    "text",
+    x = 0,
+    y = -0.22,
+    hjust = 0,
+    label = paste0("Palette: ", palette_name),
+    fontface = "bold",
+    size = 4.1
+  ) +
+  annotate(
+    "text",
+    x = 5,
+    y = -0.22,
+    hjust = 1,
+    label = paste0("Source: ", palette_source),
+    color = "grey35",
+    size = 3.6
+  ) +
+  coord_cartesian(xlim = c(0, 5), ylim = c(-0.35, 1), clip = "off", expand = FALSE) +
+  theme_void() +
+  theme(plot.margin = margin(5.5, 0, 18, 0))
+
+p_hero
+```
+
+# Preface
+
+From [TidyTuesday repository](https://github.com/rfordatascience/tidytuesday/blob/main/data/2026/2026-12-01/readme.md).
+
+> This week we're exploring documented Catholic miracles spanning nearly two millennia. The dataset contains 1990 events across 6 categories: Marian apparitions, Eucharistic miracles, miraculous images, incorrupt bodies, stigmata, and Lourdes healing cures. The data was scraped from three primary source websites: MiracleHunter.com, the Carlo Acutis Eucharistic Miracles Exhibition, and the Official Lourdes Sanctuary.
+>
+> The dataset captures both approved events and rejected/uninvestigated claims, giving information about the Catholic Church's discernment process.
+
+Thank you to Tony Galvan, Golden Dome Data Science, for curating the data.
+
+The prompt asks how approval rates vary. Only Marian apparitions carry a real spread of rulings, so that's where I looked.
+
+## Loading necessary packages
+
+My booster pack, trimmed to the packages I already had installed, plus a few helper functions.
+
+```{r}
+#| label: booster-pack
+#| message: false
+#| warning: false
+#| code-fold: true
+
+# Packages ----------------------------------------------------------------
+
+{
+  core_packages <- c(
+    'fs',
+    'here',
+    'janitor',
+    'tidyverse',
+    'skimr',
+    'paletteer',
+    'scales',
+    'tidytuesdayR'
+  )
+
+  for (pkg in core_packages) {
+    library(pkg, character.only = TRUE)
+  }
+  rm(core_packages, pkg)
+
+  # Custom Functions ----
+
+  `%ni%` <- Negate(`%in%`)
+
+  geometric_mean <- function(x) {
+    exp(mean(log(x[x > 0]), na.rm = TRUE))
+  }
+
+  my_skim <- skim_with(
+    numeric = sfl(
+      n = length,
+      min = ~ min(.x, na.rm = T),
+      p25 = ~ stats::quantile(., probs = .25, na.rm = TRUE, names = FALSE),
+      med = ~ median(.x, na.rm = T),
+      p75 = ~ stats::quantile(., probs = .75, na.rm = TRUE, names = FALSE),
+      max = ~ max(.x, na.rm = T),
+      mean = ~ mean(.x, na.rm = T),
+      geo_mean = ~ geometric_mean(.x),
+      sd = ~ stats::sd(., na.rm = TRUE),
+      hist = ~ inline_hist(., 5)
+    ),
+    append = FALSE
+  )
+}
+```
+
+# Load raw data from package
+
+```{r}
+#| label: raw-data-load
+#| echo: true
+#| output: false
+
+raw <- tidytuesdayR::tt_load('2026-12-01')
+
+catholic_miracles <- raw$catholic_miracles
+```
+
+# Exploratory Data Analysis
+
+## Catholic miracles
+
+I dropped the free-text columns (`details`, `person_involved`, `title`) before profiling. They're too messy to summarise.
+
+```{r}
+#| label: eda-catholic-miracles
+#| echo: true
+#| output: true
+
+catholic_miracles %>%
+  select(-event_id, -details, -person_involved, -title) %>%
+  my_skim()
+
+catholic_miracles %>%
+  count(category, sort = TRUE)
+```
+
+`approval_status` is empty for 217 rows, mostly stigmata and miraculous images, which the scraper never gave a ruling. Marian apparitions are the other problem. Their status column is free text, with 116 distinct values across the whole data. It runs from "Negative decision" to "Approved for Faith Expression - Bishop Orgah granted the Imprimatur...". Here is how the apparition labels start:
+
+```{r}
+#| label: eda-marian-status
+#| echo: true
+#| output: true
+
+marian <- catholic_miracles %>%
+  filter(category == "Marian Apparition") %>%
+  mutate(status_raw = str_squish(str_to_lower(coalesce(approval_status, ""))))
+
+marian %>%
+  count(status_raw, sort = TRUE) %>%
+  head(8)
+
+cat(sprintf("marian: %d rows, %d distinct status strings\n", nrow(marian), n_distinct(marian$status_raw)))
+```
+
+# Sorting the rulings
+
+I grouped the free text into four buckets by keyword, checking the negatives first. "Established as not supernatural" and "non constat de supernaturalitate" count as negative. "No decision", "no investigation" and "uninvestigated" count as no decision. Anything that mentions approval, an imprimatur, faith expression or recognition by a bishop counts as approved. Whatever is left, including the handful marked under investigation, is "Other".
+
+This is my own reading of messy text. I spot-checked the approved group by hand, and it's small enough to list below.
+
+```{r}
+#| label: classify-rulings
+#| echo: true
+#| output: true
+
+marian <- marian %>%
+  mutate(
+    ruling = case_when(
+      str_detect(status_raw, "not supernatural|not established|non constat|^negative") ~ "Negative",
+      str_detect(status_raw, "no formal approval|^positive investigation") ~ "Other",
+      str_detect(status_raw, "^no (official )?(decision|deciion)|no investigation|not investigated|uninvestigated|^none$|^$") ~ "No decision",
+      str_detect(status_raw, "approv|supernatural|faith expression|imprimatur|worship|recogni[sz]ed|pilgrimage") ~ "Approved",
+      TRUE ~ "Other"
+    ),
+    ruling = factor(ruling, levels = c("Approved", "Negative", "Other", "No decision")),
+    period = if_else(year < 1900, "Before 1900", "1900 on")
+  )
+
+marian %>%
+  count(period, ruling) %>%
+  pivot_wider(names_from = ruling, values_from = n, values_fill = 0)
+
+marian %>%
+  filter(year >= 1900, ruling == "Approved") %>%
+  select(year, country, approval_status) %>%
+  mutate(approval_status = str_trunc(str_squish(approval_status), 70))
+```
+
+# A year problem
+
+Before counting by century, I checked the years. 445 apparition entries have a year under 100. A few early ones could be real, but most are modern claims. The scraper seems to have pulled the day of the month out of dates like "May 13, 1917" and stored it as the year. Those entries can't be placed in time, so I dropped them from the century chart. That leaves only entries whose year I can trust, so the 1900-on group below covers just the claims whose source gave a bare year.
+
+```{r}
+#| label: year-check
+#| echo: true
+#| output: true
+
+marian %>%
+  mutate(year_band = if_else(year < 100, "Year under 100", "Year 100 or later")) %>%
+  count(year_band, ruling) %>%
+  pivot_wider(names_from = ruling, values_from = n, values_fill = 0)
+
+marian_dated <- marian %>% filter(year >= 100)
+cat(sprintf("dropped %d of %d apparition entries with year < 100\n", nrow(marian) - nrow(marian_dated), nrow(marian)))
+```
+
+# Rulings by century
+
+Next I counted the rulings by century. The 1900s bucket stops at 1999 and the 2000s bucket runs only to 2011, the latest year in the data.
+
+```{r}
+#| label: ruling-by-century
+#| echo: true
+#| output: true
+
+by_century <- marian_dated %>%
+  mutate(century_start = floor(year / 100) * 100) %>%
+  count(century_start, ruling) %>%
+  complete(century_start, ruling, fill = list(n = 0)) %>%
+  group_by(century_start) %>%
+  mutate(total = sum(n), share = n / total) %>%
+  ungroup() %>%
+  filter(total > 0) %>%
+  mutate(label = paste0(century_start, "s"))
+
+cat(sprintf("by_century: %d rows, %d cols\n", nrow(by_century), ncol(by_century)))
+stopifnot("Plot data has 0 rows" = nrow(by_century) > 0)
+
+modern <- marian_dated %>% filter(year >= 1900)
+modern_n <- nrow(modern)
+modern_none <- sum(modern$ruling == "No decision")
+modern_neg <- sum(modern$ruling == "Negative")
+modern_app <- sum(modern$ruling == "Approved")
+c(total = modern_n, no_decision = modern_none, negative = modern_neg, approved = modern_app)
+
+pre_app <- marian_dated %>% filter(year < 1900) %>% summarise(share = mean(ruling == "Approved")) %>% pull(share)
+pre_app
+```
+
+```{r}
+#| label: hero-ruling-share
+#| message: false
+#| warning: false
+#| fig-width: 10
+#| fig-height: 7
+#| dpi: 200
+#| fig-cap: "Share of Marian apparition entries with a usable year, by ruling and century of the apparition. Numbers above the bars are the entries in that century. Every pre-1900 entry is approved, because the source site's older pages list only approved and traditional apparitions."
+
+pal <- paletteer::paletteer_d("MetBrewer::Nattier", n = 5)
+ruling_cols <- c(
+  "Approved"    = pal[[4]],
+  "Negative"    = pal[[2]],
+  "Other"       = "grey70",
+  "No decision" = "grey88"
+)
+
+totals <- by_century %>% distinct(label, century_start, total)
+
+p <- by_century %>%
+  mutate(label = fct_reorder(label, century_start)) %>%
+  ggplot(aes(x = label, y = share, fill = ruling)) +
+  annotate("rect", xmin = which(levels(fct_reorder(by_century$label, by_century$century_start)) == "1900s") - 0.5,
+           xmax = Inf, ymin = -Inf, ymax = Inf, fill = pal[[1]], alpha = 0.07) +
+  geom_col(width = 0.82, color = "white", linewidth = 0.3) +
+  geom_text(
+    data = totals %>% mutate(label = factor(label, levels = levels(fct_reorder(by_century$label, by_century$century_start)))),
+    aes(x = label, y = 1.03, label = total),
+    inherit.aes = FALSE, size = 3.2, color = "grey30"
+  ) +
+  annotate("label", x = 3, y = 0.5, label = "Every dated entry before 1900\nis listed as approved", fill = "#FAF6EE", color = "grey20",
+           fontface = "bold", size = 4, lineheight = 0.95, hjust = 0, linewidth = 0) +
+  annotate("label", x = 16.4, y = 0.55, hjust = 1, vjust = 1, fontface = "bold", size = 4.2, lineheight = 0.95,
+           color = "grey20", fill = "#FAF6EE", linewidth = 0,
+           label = sprintf("1900 on: %d of %d claims\nhave no decision.\n%d are approved.", modern_none, modern_n, modern_app)) +
+  geom_vline(xintercept = which(levels(fct_reorder(by_century$label, by_century$century_start)) == "1900s") - 0.5,
+             linetype = "dashed", color = "grey25") +
+  scale_fill_manual(values = ruling_cols, breaks = c("Approved", "Negative", "Other", "No decision"), name = NULL) +
+  scale_y_continuous(labels = percent, breaks = seq(0, 1, 0.25), expand = expansion(mult = c(0, 0.06))) +
+  labs(
+    title = "Since 1900, most apparition claims never get a ruling",
+    subtitle = "Share of Marian apparition entries by ruling, by century. Count of entries above each bar.",
+    x = NULL, y = NULL,
+    caption = "Source: TidyTuesday 2026-12-01, from MiracleHunter.com. Rulings grouped by keyword from free text.\nEntries with a year under 100 (day-of-month parse errors) are dropped."
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.background = element_rect(fill = "#FAF6EE", color = NA),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.y = element_line(color = "grey85", linewidth = 0.3),
+    plot.title = element_text(face = "bold", size = 20),
+    plot.subtitle = element_text(color = "grey30", margin = margin(b = 12)),
+    plot.caption = element_text(color = "grey40", hjust = 0, size = 9),
+    plot.title.position = "plot",
+    plot.caption.position = "plot",
+    legend.position = "top",
+    legend.justification = "left",
+    axis.text.x = element_text(angle = 45, hjust = 1, size = 10),
+    plot.margin = margin(14, 16, 10, 14)
+  )
+
+p
+```
+
+# Final thoughts and takeaways
+
+The pre-1900 half of this chart is a product of how the data was collected. All 479 dated entries before 1900 are approved, which tells us about the source site's list of approved and traditional apparitions, not about how bishops ruled in 1400.
+
+The 1900-on half is more useful because the source lists claims whether or not anyone ruled on them. Of those 555 claims, 460 have no decision, 82 have a negative one, and 8 have anything that reads as approval. The 1980s and 1990s are the busiest decades, with 116 and 123 claims, and almost none of them were resolved. The negative rulings that do exist cluster in the 1930s through the 1990s.
+
+I wouldn't call the 83% a rejection rate. "No decision" means no ruling was found, not that one was refused, and the scraper may have missed rulings that exist. I also dropped 445 entries whose year was a parse error, and most of those are modern claims, so the real count since 1900 is higher. My keyword grouping is also a judgment call, and a stricter reading would change the approved count by a few, not by dozens. The TidyTuesday description counts rejection differently, so my numbers won't match its "fewer than 25" figure. What does hold up is the shape: since 1900, claims come in far faster than rulings do.
