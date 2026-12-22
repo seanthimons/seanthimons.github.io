@@ -16,3 +16,8 @@ cp -R presentations/comptox-ce/_source/. "$work/"
 The cached API results keep the examples consistent. To refresh them, set
 `ctx_api_key` locally and remove the cache in the temporary copy before rendering.
 Review the results and update the cached data along with the published files.
+
+Slide 23 uses a separate snapshot of record counts by DTXSID and endpoint.
+Run `Rscript refresh-dbp.R` from `_source` with the same API key to refresh
+`dbp-coverage.csv` before rebuilding. The script uses the development Hazard
+Comparison Module and checks that the returned IDs match the Dashboard list.
