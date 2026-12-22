@@ -75,6 +75,9 @@ $code-block-font-size: 36px;
 }
 
 .reveal p, .reveal li { max-width: 68ch; }
+.reveal .slides .slide > p + p,
+.reveal .slides .column > p + p,
+.reveal .slides .heatmap-key > p + p { margin-top: .75em; }
 .reveal .cards p, .reveal .cards li, .reveal .stats p,
 .reveal .flow li, .reveal .ladder li, .reveal .columns p, .reveal .columns li { max-width: none; }
 
@@ -426,7 +429,7 @@ $code-block-font-size: 36px;
 .reveal .slides section#comptox-resources .column {
   font-size: $text-sm;
   overflow-wrap: anywhere;
-  p { margin: 0 0 28px; }
+  p { margin: 0 0 .75em; }
 }
 
 // Keep grade letters and source typography legible without color.

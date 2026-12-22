@@ -252,9 +252,11 @@ local function pptx_heatmap(div)
   -- Place the key below the editable matrix in the widescreen master.
   if div.classes:includes("heatmap-key") then
     local paragraphs = {}
-    for _, block in ipairs(div.content) do
+    for i, block in ipairs(div.content) do
       local value = pandoc.utils.stringify(block):gsub("&", "&amp;"):gsub("<", "&lt;")
-      table.insert(paragraphs, '<a:p><a:r><a:rPr sz="1900"/><a:t>' .. value .. '</a:t></a:r></a:p>')
+      -- The legend is a text box, so it does not inherit body paragraph spacing.
+      local gap = i > 1 and '<a:pPr><a:spcBef><a:spcPts val="1000"/></a:spcBef></a:pPr>' or ''
+      table.insert(paragraphs, '<a:p>' .. gap .. '<a:r><a:rPr sz="1900"/><a:t>' .. value .. '</a:t></a:r></a:p>')
     end
     return pandoc.RawBlock("openxml", [[<p:sp><p:nvSpPr><p:cNvPr id="25" name="Hazard legend"/>
       <p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="431800" y="5090000"/>
