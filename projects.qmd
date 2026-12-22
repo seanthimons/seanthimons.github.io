@@ -21,6 +21,16 @@ R package for accessing US EPA CompTox Chemistry Dashboard APIs and related chem
 [GitHub](https://github.com/seanthimons/ComptoxR){.btn .btn-primary}
 :::
 
+::: {.card .card-scytale}
+![](assets/logos/scytale.svg){.project-logo fig-alt="scytale hex sticker"}
+
+### scytale
+
+Unofficial R client for UL Chemical Insights’ CIPHER platform. Look up chemicals by name or CAS number, retrieve hazard and exposure data, and download versioned datasets for offline analysis.
+
+[GitHub](https://github.com/seanthimons/scytale){.btn .btn-primary}
+:::
+
 ::: {.card .card-concert}
 ![](assets/logos/concert.png){.project-logo fig-alt="CONCERT hex sticker"}
 
