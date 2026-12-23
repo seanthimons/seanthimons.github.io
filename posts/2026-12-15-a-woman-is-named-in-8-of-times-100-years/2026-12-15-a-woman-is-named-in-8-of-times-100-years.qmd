@@ -1,0 +1,306 @@
+---
+title: "Tidy Tuesday: A woman is named in 8 of Time's 100 years"
+author: "Sean Thimons"
+date: "2026-12-15"
+description: "Time has named a woman as Person of the Year, alone or sharing it, in 8 of the 100 years from 1927 to 2026. Group covers hide more women than that count shows."
+categories:
+  - tidytuesday
+  - R
+  - history
+  - data-visualization
+execute:
+  freeze: auto
+---
+
+```{r}
+#| label: pseudo-hero-palette
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 10
+#| fig-height: 1.35
+#| out-width: 100%
+#| dpi: 300
+
+library(ggplot2)
+library(paletteer)
+library(tibble)
+
+palette_name   <- "Demuth"
+palette_source <- "MetBrewer"
+palette_type   <- "discrete"
+palette_id     <- paste0(palette_source, "::", palette_name)
+
+hero_swatches <- rep_len(as.character(paletteer::paletteer_d(palette_id, n = 5)), 5)
+
+swatch_df <- tibble(
+  idx  = seq_along(hero_swatches),
+  xmin = seq_along(hero_swatches) - 1,
+  xmax = seq_along(hero_swatches),
+  fill = hero_swatches
+)
+
+p_hero <- ggplot(swatch_df) +
+  geom_rect(
+    aes(xmin = xmin, xmax = xmax, ymin = 0, ymax = 1, fill = fill),
+    color = NA,
+    show.legend = FALSE
+  ) +
+  scale_fill_identity() +
+  annotate(
+    "text",
+    x = 0,
+    y = -0.22,
+    hjust = 0,
+    label = paste0("Palette: ", palette_name),
+    fontface = "bold",
+    size = 4.1
+  ) +
+  annotate(
+    "text",
+    x = 5,
+    y = -0.22,
+    hjust = 1,
+    label = paste0("Source: ", palette_source),
+    color = "grey35",
+    size = 3.6
+  ) +
+  coord_cartesian(xlim = c(0, 5), ylim = c(-0.35, 1), clip = "off", expand = FALSE) +
+  theme_void() +
+  theme(plot.margin = margin(5.5, 0, 18, 0))
+
+p_hero
+```
+
+# Preface
+
+From the [TidyTuesday repository](https://github.com/rfordatascience/tidytuesday/blob/main/data/2026/2026-12-15/readme.md).
+
+> This dataset contains all the people that have been named Person of the Year by Time magazine since it started in 1927. The Person of the Year features a person, group, idea, or object that "for better or for worse ... has done the most to influence the events of the year."
+
+The data was scraped from [Wikipedia](https://en.wikipedia.org/wiki/Time_Person_of_the_Year) and curated by Gabriela Palomo-Munoz. It runs through 2026, which makes exactly 100 years. That fits nicely on a 10 by 10 grid, so I made one.
+
+## Loading necessary packages
+
+```{r}
+#| label: booster-pack
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(skimr)
+library(paletteer)
+library(tidytuesdayR)
+
+my_skim <- skim_with(
+  numeric = sfl(
+    n = length,
+    min = ~ min(.x, na.rm = TRUE),
+    med = ~ median(.x, na.rm = TRUE),
+    max = ~ max(.x, na.rm = TRUE),
+    mean = ~ mean(.x, na.rm = TRUE)
+  ),
+  append = FALSE
+)
+```
+
+# Load raw data from package
+
+```{r}
+#| label: raw-data-load
+#| output: false
+
+raw <- tidytuesdayR::tt_load('2026-12-15')
+
+poty <- raw$clean_table
+```
+
+# Exploratory Data Analysis
+
+```{r}
+#| label: eda-poty
+
+poty %>%
+  select(year, times_named, gender) %>%
+  my_skim()
+
+poty %>% count(gender)
+
+poty %>%
+  filter(gender == "Woman") %>%
+  select(year, name)
+```
+
+One row is one honoree, not one year, so shared years show up twice. `gender` has three values: Man, Woman, and "Group, idea or object". The dataset's cleaning script assigns it from a hand-typed list of women and a pattern match on group names, so it is worth knowing what lands in that third bucket.
+
+# What the group bucket hides
+
+Several "group" honors are about specific people, and the `notes` column names them. I read the group rows and picked one woman named in each note where there is one. The `stopifnot()` checks that each name really is in that year's text.
+
+```{r}
+#| label: women-in-groups
+
+women_in_groups <- tribble(
+  ~year, ~woman,
+  1975, "Betty Ford",
+  2002, "Cynthia Cooper",
+  2005, "Melinda Gates",
+  2014, "Salome Karwah",
+  2017, "Ashley Judd",
+  2018, "Maria Ressa",
+  2022, "Olga Rudenko",
+  2025, "Fei-Fei Li"
+)
+
+checked <- women_in_groups %>%
+  left_join(
+    poty %>% filter(gender == "Group, idea or object") %>% select(year, name, notes),
+    by = "year"
+  ) %>%
+  mutate(found = str_detect(notes, fixed(woman))) %>%
+  filter(found)
+
+stopifnot("A hand-coded name is missing from the notes" = nrow(checked) == nrow(women_in_groups))
+
+checked %>% select(year, name, woman)
+```
+
+::: {.callout-important}
+## Read the 8 as a count of names, not of women
+
+The 8 counts years where a woman is the named honoree, alone or sharing the title. It leaves out the women inside group honors: the whistleblowers of 2002 are all women, and 1975 went to "American women". The chart marks those years with a dot and does not add them to the total.
+:::
+
+# A century, one tile per year
+
+Time's title was Man (or Woman) of the Year until 1999, when it became [Person of the Year](https://en.wikipedia.org/wiki/Time_Person_of_the_Year). I split the count there.
+
+```{r}
+#| label: era-split
+
+era_split <- poty %>%
+  mutate(era = if_else(year < 1999, "1927-1998", "1999-2026")) %>%
+  group_by(era) %>%
+  summarise(
+    years = n_distinct(year),
+    years_with_named_woman = n_distinct(year[gender == "Woman"])
+  )
+
+era_split
+```
+
+```{r}
+#| label: hero-century-grid
+#| fig-alt: "A 10 by 10 grid of years from 1927 to 2026. Eight tiles are marked as named women: Simpson 1936, Soong 1937, Elizabeth II 1952, Aquino 1986, Merkel 2015, Thunberg 2019, Harris 2020 and Swift 2023. All other honorees are men or groups. Gold dots mark eight group honors whose notes name a woman, and a line marks the 1999 change to Person of the Year."
+#| message: false
+#| warning: false
+#| fig-width: 10
+#| fig-height: 10.5
+#| dpi: 200
+#| fig-cap: "One tile per year, 1927 to 2026, read left to right. Split tiles are years with two honorees. Red is a named woman. A gold dot marks a group honor whose notes name at least one woman (hand-coded); those are not counted in the 8."
+
+pal <- as.character(paletteer::paletteer_d("MetBrewer::Demuth"))
+ink <- pal[10]
+paper <- "#FBF7F0"
+fills <- c("Woman" = pal[2], "Man" = "#DDD6CB", "Group, idea or object" = pal[8])
+
+tiles <- poty %>%
+  group_by(year) %>%
+  mutate(slot = row_number(), slots = n()) %>%
+  ungroup() %>%
+  mutate(
+    col = (year - 1927) %% 10,
+    row = (year - 1927) %/% 10,
+    width = 0.92 / slots,
+    x = col - 0.46 + width * (slot - 0.5),
+    label = case_when(
+      name == "Wallis Simpson" ~ "Simpson",
+      name == "Soong Mei-ling" ~ "Soong",
+      name == "Elizabeth II" ~ "Elizabeth\nII",
+      name == "Corazon Aquino" ~ "Aquino",
+      name == "Angela Merkel" ~ "Merkel",
+      name == "Greta Thunberg" ~ "Thunberg",
+      name == "Kamala Harris" ~ "Harris",
+      name == "Taylor Swift" ~ "Swift"
+    )
+  )
+
+stopifnot(
+  "Expected a 100-year grid" = n_distinct(tiles$year) == 100,
+  "A woman is missing a label" = !any(is.na(tiles$label[tiles$gender == "Woman"]))
+)
+
+years <- tiles %>% distinct(year, col, row)
+dots <- tiles %>% semi_join(checked, by = c("year", "name"))
+row_labels <- paste0(seq(1927, 2017, 10), "–", str_sub(seq(1936, 2026, 10), 3))
+
+p <- ggplot(tiles) +
+  geom_tile(aes(x = x, y = row, width = width, fill = gender), height = 0.92, color = paper, linewidth = 0.5) +
+  geom_text(
+    data = years, aes(x = col - 0.4, y = row - 0.32, label = year),
+    hjust = 0, size = 2.7, color = ink, alpha = 0.75
+  ) +
+  # year labels on dark tiles are redrawn in white
+  geom_text(
+    data = tiles %>% filter(gender != "Man", slot == 1), aes(x = col - 0.4, y = row - 0.32, label = year),
+    hjust = 0, size = 2.7, color = "white"
+  ) +
+  geom_text(
+    data = tiles %>% filter(gender == "Woman"), aes(x = x, y = row + 0.1, label = label),
+    color = "white", fontface = "bold", size = ifelse(tiles$slots[tiles$gender == "Woman"] > 1, 2.3, 3), lineheight = 0.85
+  ) +
+  geom_point(data = dots, aes(x = x, y = row + 0.14), color = pal[5], size = 3.4) +
+  # 1999 boundary: under the 1997-2006 row's first two tiles, over the rest
+  annotate(
+    "path", x = c(-0.5, 1.5, 1.5, 9.5), y = c(7.5, 7.5, 6.5, 6.5),
+    color = pal[4], linewidth = 1.6
+  ) +
+  annotate(
+    "label", x = 5.5, y = 6.5, label = "1999: \"Man of the Year\" becomes \"Person of the Year\"",
+    size = 3, label.padding = unit(0.15, "lines"), fill = paper, color = ink, linewidth = 0
+  ) +
+  annotate(
+    "text", x = 4.5, y = 10.05, size = 4, color = ink, lineheight = 1.1,
+    label = "No woman is a named honoree from 1987 through 2014.\nThe first 16 years of \"Person of the Year\" are in that stretch."
+  ) +
+  scale_fill_manual(
+    values = fills, breaks = names(fills),
+    labels = c("Named woman", "Named man", "Group, idea or object")
+  ) +
+  scale_x_continuous(breaks = NULL) +
+  scale_y_reverse(breaks = 0:9, labels = row_labels, expand = expansion(add = 0.15)) +
+  coord_cartesian(clip = "off") +
+  labs(
+    title = "A woman is named in 8 of Time's 100 years",
+    subtitle = "Person of the Year honorees, 1927–2026. Gold dot: a group honor that names women in its notes.",
+    x = NULL, y = NULL, fill = NULL,
+    caption = "Source: Wikipedia via TidyTuesday 2026-12-15 (curated by Gabriela Palomo-Munoz)"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.background = element_rect(fill = paper, color = NA),
+    panel.grid = element_blank(),
+    legend.position = "top",
+    legend.justification = "left",
+    legend.location = "plot",
+    axis.text.y = element_text(color = ink),
+    plot.title = element_text(face = "bold", size = 21, color = pal[2]),
+    plot.subtitle = element_text(color = "grey30", size = 11.5),
+    plot.caption = element_text(color = "grey40", hjust = 0, margin = margin(t = 12)),
+    plot.title.position = "plot",
+    plot.caption.position = "plot",
+    plot.margin = margin(16, 16, 12, 16)
+  )
+
+p
+```
+
+# Final thoughts and takeaways
+
+Eight years out of 100. Four of them fall in the 72 years before the 1999 rename (1936, 1937, 1952, 1986) and four in the 28 years since (2015, 2019, 2020, 2023). The rate is higher now, but with four and four I would not call it much of a trend. It also didn't show up right away. After Corazon Aquino in 1986, the next woman named is Angela Merkel in 2015.
+
+Two of the eight shared the title: Soong Mei-ling with Chiang Kai-shek in 1937, and Kamala Harris with Joe Biden in 2020.
+
+The dots are the part I would keep in mind. The notes name individual women in group honors in 1975, 2002, 2005, 2014, 2017, 2018, 2022 and 2025, and seven of those eight come after the rename. A count of names misses all of it. It also can't say how much of any group cover was about the women on it. "American women" and a list of AI executives with Fei-Fei Li and Lisa Su in it are very different things, and they get the same dot.
+
+This is a record of what Time's editors picked. It says nothing on its own about who had the most influence in a given year.

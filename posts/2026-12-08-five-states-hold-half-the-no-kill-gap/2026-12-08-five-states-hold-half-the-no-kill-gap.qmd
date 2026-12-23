@@ -1,0 +1,309 @@
+---
+title: "Tidy Tuesday: Five states hold half of the no-kill gap"
+author: "Sean Thimons"
+date: "2026-12-08"
+description: "Texas, California, North Carolina, Alabama and Florida account for about 53% of the roughly 395,000 dogs and cats US shelters would need to save to reach a 90% save rate."
+categories:
+  - tidytuesday
+  - R
+  - animals
+  - data-visualization
+execute:
+  freeze: auto
+---
+
+```{r}
+#| label: pseudo-hero-palette
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 10
+#| fig-height: 1.35
+#| out-width: 100%
+#| dpi: 300
+
+library(ggplot2)
+library(paletteer)
+library(tibble)
+
+palette_name   <- "Sunset2"
+palette_source <- "PNWColors"
+palette_type   <- "discrete"
+palette_id     <- paste0(palette_source, "::", palette_name)
+
+hero_swatches <- rep_len(as.character(paletteer::paletteer_d(palette_id, n = 5)), 5)
+
+swatch_df <- tibble(
+  idx  = seq_along(hero_swatches),
+  xmin = seq_along(hero_swatches) - 1,
+  xmax = seq_along(hero_swatches),
+  fill = hero_swatches
+)
+
+p_hero <- ggplot(swatch_df) +
+  geom_rect(
+    aes(xmin = xmin, xmax = xmax, ymin = 0, ymax = 1, fill = fill),
+    color = NA,
+    show.legend = FALSE
+  ) +
+  scale_fill_identity() +
+  annotate(
+    "text",
+    x = 0,
+    y = -0.22,
+    hjust = 0,
+    label = paste0("Palette: ", palette_name),
+    fontface = "bold",
+    size = 4.1
+  ) +
+  annotate(
+    "text",
+    x = 5,
+    y = -0.22,
+    hjust = 1,
+    label = paste0("Source: ", palette_source),
+    color = "grey35",
+    size = 3.6
+  ) +
+  coord_cartesian(xlim = c(0, 5), ylim = c(-0.35, 1), clip = "off", expand = FALSE) +
+  theme_void() +
+  theme(plot.margin = margin(5.5, 0, 18, 0))
+
+p_hero
+```
+
+# Preface
+
+From [TidyTuesday repository](https://github.com/rfordatascience/tidytuesday/blob/main/data/2026/2026-12-08/readme.md).
+
+> How many more dogs and cats would shelters in each state need to save for every shelter to reach a 90% save rate? Best Friends Animal Society calls this count the no-kill gap. Compare each state's share of the national gap, or explore how states with similar ranks can differ in the number of animals involved.
+
+Moe Kahok (Wagopedia) compiled the 2025 state rankings from Best Friends Animal Society releases. The data has one row per state plus DC, so it is small. The interesting part is how lopsided it is.
+
+## Loading necessary packages
+
+My handy booster pack that allows me to install (if needed) and load my usual and favorite packages, as well as some helpful functions.
+
+```{r}
+#| label: booster-pack
+#| message: false
+#| warning: false
+#| code-fold: true
+
+# Packages ----------------------------------------------------------------
+
+{
+  # Install pak if it's not already installed
+  if (!requireNamespace("pak", quietly = TRUE)) {
+    install.packages("pak", repos = "https://cloud.r-project.org")
+  }
+
+  # CRAN Packages ----
+  install_booster_pack <- function(package, load = TRUE) {
+    for (pkg in package) {
+      if (!requireNamespace(pkg, quietly = TRUE)) {
+        pak::pkg_install(pkg)
+      }
+      if (load) {
+        library(pkg, character.only = TRUE)
+      }
+    }
+  }
+
+  core_packages <- c(
+    'fs',
+    'here',
+    'janitor',
+    'tidyverse',
+    'skimr',
+    'paletteer',
+    'tidytuesdayR'
+  )
+
+  optional_packages <- c('scales')
+
+  install_booster_pack(package = unique(c(core_packages, optional_packages)), load = TRUE)
+  rm(install_booster_pack, core_packages, optional_packages)
+
+  # Custom Functions ----
+
+  `%ni%` <- Negate(`%in%`)
+
+  geometric_mean <- function(x) {
+    exp(mean(log(x[x > 0]), na.rm = TRUE))
+  }
+
+  my_skim <- skim_with(
+    numeric = sfl(
+      n = length,
+      min = ~ min(.x, na.rm = T),
+      p25 = ~ stats::quantile(., probs = .25, na.rm = TRUE, names = FALSE),
+      med = ~ median(.x, na.rm = T),
+      p75 = ~ stats::quantile(., probs = .75, na.rm = TRUE, names = FALSE),
+      max = ~ max(.x, na.rm = T),
+      mean = ~ mean(.x, na.rm = T),
+      geo_mean = ~ geometric_mean(.x),
+      sd = ~ stats::sd(., na.rm = TRUE),
+      hist = ~ inline_hist(., 5)
+    ),
+    append = FALSE
+  )
+}
+
+```
+
+# Load raw data from package
+
+```{r}
+#| label: raw-data-load
+#| echo: true
+#| output: false
+
+raw <- tidytuesdayR::tt_load('2026-12-08')
+
+shelter_lifesaving <- raw$shelter_lifesaving
+
+```
+
+# Exploratory Data Analysis
+
+The `my_skim()` function is a modified version of the `skimr::skim()` function that returns the number of missing data points (cells as `NA`) as well as the inverse (e.g.: number of rows that are *not* `NA`), the count, minimum, 25%, median, 75%, max, mean, geometric mean, and standard deviation. It also generates a little ASCII histogram. Neat!
+
+## Shelter lifesaving by state
+
+```{r}
+#| label: eda-shelter-lifesaving
+#| echo: true
+#| output: true
+
+shelter_lifesaving %>%
+  select(rank, gap) %>%
+  my_skim()
+
+shelter_lifesaving %>% count(gap_is_upper_bound, no_kill_statewide)
+
+shelter_lifesaving %>% filter(!is.na(save_rate)) %>% select(state, save_rate)
+```
+
+I dropped the free-text source column for the skim. Four states (Delaware, New Hampshire, Rhode Island and Vermont) have a gap of zero and are already no-kill. Four more (Idaho, Montana, North Dakota and Wyoming) are published only as "fewer than 50", so their gap of 50 is a ceiling, not a count. Statewide save rates exist for just five states, which is too thin to use for anything, so I left them out.
+
+# Where the gap sits
+
+The gap is the number of extra animals saved, so adding states up is fair. I'll rank states by gap, and use the published rounded share to label them. Treating the four "fewer than 50" states as 50 adds at most 200 animals to the total, which doesn't move any share I quote.
+
+```{r}
+#| label: gap-concentration
+#| echo: true
+#| output: true
+
+gap_ranked <- shelter_lifesaving %>%
+  arrange(desc(gap)) %>%
+  mutate(
+    gap_rank = row_number(),
+    share = gap / sum(gap),
+    cum_share = cumsum(share),
+    top5 = gap_rank <= 5
+  )
+
+cat(sprintf("gap_ranked: %d rows, %d cols\n", nrow(gap_ranked), ncol(gap_ranked)))
+stopifnot("Plot data has 0 rows" = nrow(gap_ranked) > 0)
+
+total_gap <- sum(gap_ranked$gap)
+top5_share <- gap_ranked %>% filter(gap_rank == 5) %>% pull(cum_share)
+
+cat(sprintf("National gap: %s animals; top 5 share: %.1f%%\n",
+            scales::comma(total_gap), 100 * top5_share))
+
+gap_ranked %>%
+  select(gap_rank, state, gap, share, cum_share) %>%
+  slice_head(n = 10)
+```
+
+Texas alone is about a fifth of the national gap, and its 78,800 is more than California's 54,400 by a wide margin. The top five states add up to about 53%, and the top ten to about 70%. At the other end, 17 of the 51 rows have a gap under 1,000 animals.
+
+```{r}
+#| label: hero-gap-plot
+#| message: false
+#| warning: false
+#| fig-width: 10
+#| fig-height: 7
+#| dpi: 200
+#| fig-cap: "The twelve states with the largest no-kill gap in 2025. Bars show additional dogs and cats to save to reach a 90% save rate; the right column is the running share of the national total. The gap is Best Friends' estimate; no-kill states are zero and four states are published only as under 50."
+
+pal <- as.character(paletteer::paletteer_d("PNWColors::Sunset2", n = 5))
+hi_col <- pal[4]
+lo_col <- "grey72"
+ink <- "grey15"
+
+plot_df <- gap_ranked %>%
+  slice_head(n = 12) %>%
+  mutate(
+    state = fct_reorder(state, gap),
+    cum_label = percent(cum_share, accuracy = 1)
+  )
+
+x_max <- max(plot_df$gap)
+
+p <- ggplot(plot_df, aes(y = state)) +
+  geom_segment(
+    aes(x = 0, xend = gap, color = top5),
+    linewidth = 1.3, lineend = "round"
+  ) +
+  geom_point(aes(x = gap, color = top5), size = 4.2) +
+  geom_text(
+    aes(x = gap, label = comma(gap)),
+    nudge_x = x_max * 0.025, hjust = 0, size = 3.6, color = ink
+  ) +
+  geom_text(
+    aes(x = x_max * 1.42, label = cum_label, fontface = ifelse(top5, "bold", "plain")),
+    hjust = 1, size = 3.6, color = ink
+  ) +
+  annotate(
+    "text", x = x_max * 1.42, y = 12.9, label = "Running share\nof US gap",
+    hjust = 1, vjust = 0, size = 3.2, color = "grey35", lineheight = 0.95
+  ) +
+  geom_hline(yintercept = 7.5, linetype = "dashed", color = "grey50", linewidth = 0.4) +
+  annotate(
+    "text", x = x_max * 0.98, y = 3.4, hjust = 1, vjust = 0.5, size = 4, color = ink,
+    lineheight = 1.05,
+    label = "These five states\nare over half\nof the gap"
+  ) +
+  scale_color_manual(values = c(`TRUE` = hi_col, `FALSE` = lo_col), guide = "none") +
+  scale_x_continuous(
+    labels = comma, expand = expansion(mult = c(0, 0.02)),
+    breaks = seq(0, 80000, 20000)
+  ) +
+  coord_cartesian(xlim = c(0, x_max * 1.45), clip = "off") +
+  labs(
+    title = "Texas needs to save almost 79,000 more animals",
+    subtitle = "Additional dogs and cats to save for every shelter in the state to hit a 90% save rate, 2025",
+    x = "Additional animals to save",
+    y = NULL,
+    caption = "Source: Best Friends Animal Society via Moe Kahok (Wagopedia) | TidyTuesday 2026-12-08"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.background = element_rect(fill = "#FBF6EF", color = NA),
+    panel.background = element_rect(fill = "#FBF6EF", color = NA),
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_line(color = "grey88", linewidth = 0.3),
+    axis.text.y = element_text(color = ink, size = 12),
+    axis.text.x = element_text(color = "grey40"),
+    plot.title = element_text(face = "bold", size = 20, color = ink),
+    plot.subtitle = element_text(color = "grey35", margin = margin(b = 12)),
+    plot.caption = element_text(color = "grey45", hjust = 0, margin = margin(t = 12)),
+    plot.title.position = "plot",
+    plot.margin = margin(14, 20, 10, 14)
+  )
+
+p
+```
+
+# Final thoughts and takeaways
+
+If the goal is to reach a 90% save rate everywhere, most of the work is in a handful of places. Texas, California, North Carolina, Alabama and Florida make up about 53% of the national gap. Florida, fifth on the list, still has twice the gap of Kentucky, tenth.
+
+The gap measures animals, not effort. It is a count, so big states with lots of shelters will be on top whether or not they are doing worse per animal. The data has no intake numbers or populations, so I can't say which states are far from 90% and which are just large. The five published save rates I could see (Texas 77%, Georgia 79.8%, Florida 85%) hint at the difference, but five rows aren't a comparison.
+
+The other limit is the numbers themselves. The gap is an estimate from Best Friends, published in round numbers, and four states appear only as "under 50". For a rough picture of where the work is, that is fine. For ranking states against each other below the top dozen, I wouldn't lean on it.
