@@ -73,6 +73,15 @@ flowchart TB
         DESIGN_WEAR["Design vs Wear/Tear<br/>(Intentional vs Emergent)"]
         TECH_DEBT["💳 Technical Debt<br/>(Accumulated wear)"]
         DURABLE["Durable vs Defensible"]
+
+        TRANSFORMATIONS["Properties of Transformations<br/>What must stay the same?"]
+        DETERMINISM["Determinism<br/>Does the same input always<br/>give the same output?"]
+        IDEMPOTENCE["Idempotence<br/>Does a second pass leave<br/>the result unchanged?<br/>f(f(x)) = f(x)"]
+        COMMUTATIVITY["Commutativity<br/>Can I swap two steps<br/>without changing the result?<br/>f(g(x)) = g(f(x))"]
+
+        TRANSFORMATIONS --- DETERMINISM
+        TRANSFORMATIONS --- IDEMPOTENCE
+        TRANSFORMATIONS --- COMMUTATIVITY
         
         DRY --- DRY_SUB
         DRY <-.->|"Tension"| YAGNI
@@ -120,6 +129,7 @@ flowchart TB
         SCOPE_CREEP["Scope Creep"]
         SALT["🧂 Salt Principle:<br/>If something spoils, add salt to fix it.<br/>But woe to the day the salt itself has spoiled.<br/>(The fix becomes the problem)"]
         GREENER["🌱 Greener Grass Trap<br/>(The grass is greener<br/>where you water it)"]
+        HIDDEN_ORDER["Hidden Order Dependencies<br/>Document and test which step<br/>must run first."]
 
         YAK_SHAVING -->|"Causes"| SCOPE_CREEP
         GREENER -->|"Causes"| SCOPE_CREEP
@@ -160,6 +170,10 @@ flowchart TB
     TECH_DEBT -.->|"Risk of"| SALT
     YAGNI -.->|"Prevents"| YAK_SHAVING
     GREENER -.->|"Misjudges"| OPP_COST
+
+    %% ====== TRANSFORMATION CONNECTIONS ======
+    COMMUTATIVITY -.->|"Can simplify"| PERF5
+    COMMUTATIVITY -.->|"If absent, check for"| HIDDEN_ORDER
     
     %% ====== TRADEOFF CONNECTIONS ======
     cap -.->|"Similar pattern"| TRADEOFF_3D
@@ -178,10 +192,11 @@ flowchart TB
     classDef strategy fill:#f3e5f5,stroke:#7b1fa2
     
     class DRY,FAIR,DESIGN_WEAR,DURABLE,YAGNI principle
+    class TRANSFORMATIONS,DETERMINISM,IDEMPOTENCE,COMMUTATIVITY principle
     class PARKINSON,SANDBAGGING,BUS_FACTOR warning
     class F,A,I,R,ROI output
     class TRADEOFF_3D,cap,OPP_COST tradeoff
-    class YAK_SHAVING,SCOPE_CREEP,TECH_DEBT,SALT,GREENER risk
+    class YAK_SHAVING,SCOPE_CREEP,TECH_DEBT,SALT,GREENER,HIDDEN_ORDER risk
     class PARS_PRO_TOTO,MVP,FACTOTUM strategy
 `
 ```
