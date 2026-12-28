@@ -57,6 +57,7 @@ I contribute to the [CompTox Chemistry Dashboard](https://comptox.epa.gov/dashbo
 - [![boosterpak](assets/logos/wall/boosterpak.webp)](https://github.com/seanthimons/boosterpak "boosterpak on GitHub")
 - [![Serapeum](assets/logos/wall/serapeum.webp)](https://github.com/seanthimons/serapeum "Serapeum on GitHub")
 - [![specmill](assets/logos/wall/specmill.webp)](https://github.com/seanthimons/specmill "specmill on GitHub")
+- [![echoverse](assets/logos/echoverse.svg)](https://github.com/seanthimons/epaechoverse "echoverse on GitHub")
 :::
 ::::
 

@@ -91,7 +91,9 @@ Local-first literature-review and research assistant built with R, Shiny, DuckDB
 [GitHub](https://github.com/seanthimons/serapeum){.btn .btn-primary}
 :::
 
-::: {.card}
+::: {.card .card-echoverse}
+![](assets/logos/echoverse.svg){.project-logo fig-alt="echoverse hex sticker"}
+
 ### echoverse
 
 Unofficial R client for EPA Enforcement and Compliance History Online (ECHO) and Envirofacts. Use it to retrieve compliance records and environmental datasets. Generated with specmill.

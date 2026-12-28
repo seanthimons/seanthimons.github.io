@@ -207,19 +207,19 @@
 .home-row .section-link:hover, .bio summary:hover { text-decoration: underline; }
 .bio details[open] summary { margin-bottom: 1rem; }
 
-/* Each sticker spans two tracks. Offset the short rows by half a hexagon
+/* Each sticker spans two tracks. Offset even rows by half a hexagon
    and nest successive rows by a quarter of the sticker height. */
 .hexwall ul {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  width: min(100%, 20rem);
+  grid-template-columns: repeat(7, 1fr);
+  width: min(100%, 23.333rem);
   margin: 0 auto;
   padding: 0;
   list-style: none;
 }
 
 .hexwall li { grid-column: span 2; }
-.hexwall li:nth-child(5n + 4) { grid-column: 2 / span 2; }
+.hexwall li:nth-child(6n + 4) { grid-column: 2 / span 2; }
 .hexwall li:nth-child(n + 4) { margin-top: -28.8675%; }
 
 .hexwall a {
