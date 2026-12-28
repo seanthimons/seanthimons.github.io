@@ -1,13 +1,9 @@
-<header id="title-block-header" class="hero-section">
-  <!-- Particle container -->
-  <div id="particles-js"></div>
-
-  <!-- Content overlaid on particles -->
+<header class="hero-section">
+  <div id="particles-js" aria-hidden="true"></div>
   <div class="hero-content">
-    <img src="images/headshot.jpg" alt="Sean Thimons headshot" class="hero-headshot">
-    <h1>Sean Thimons</h1>
-    <p class="subtitle">Water Data Scientist & EPA Researcher</p>
-
+    <img src="images/headshot.jpg" alt="Sean Thimons" class="hero-headshot" width="168" height="168">
+    <h1>$title$</h1>
+    <p class="subtitle">Water Data Scientist &amp; EPA Researcher</p>
     <div class="hero-links">
       <a href="https://github.com/seanthimons" title="GitHub" aria-label="GitHub">
         <i class="bi bi-github"></i>
@@ -16,23 +12,43 @@
         <i class="bi bi-linkedin"></i>
       </a>
       <a href="https://orcid.org/0000-0002-3736-2529" title="ORCID" aria-label="ORCID">
-        <i class="bi bi-journals"></i>
+        <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24ZM6.6 4.4a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2ZM5.8 8h1.6v10H5.8zM10 8h3.7a5 5 0 0 1 0 10H10zm1.6 1.4v7.2h2a3.6 3.6 0 0 0 0-7.2z"/>
+        </svg>
       </a>
       <a href="mailto:thimons.sean@gmail.com" title="Email" aria-label="Email">
         <i class="bi bi-envelope"></i>
       </a>
     </div>
   </div>
+  <button class="motion-toggle" type="button" hidden></button>
 
-  <!-- Load particles.js from CDN -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/particles.js/2.0.0/particles.min.js"></script>
-
-  <!-- Initialize with config -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/particles.js/2.0.0/particles.min.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function() {
-      if (typeof particlesJS !== 'undefined') {
-        particlesJS.load('particles-js', 'particles.json');
-      }
+      if (typeof particlesJS === 'undefined') return;
+
+      particlesJS.load('particles-js', 'particles.json', function() {
+        const scene = window.pJSDom[0].pJS;
+        const button = document.querySelector('.motion-toggle');
+        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+        function setMotion(enabled) {
+          if (enabled !== scene.particles.move.enable) {
+            scene.particles.move.enable = enabled;
+            if (enabled) scene.fn.vendors.draw();
+            else cancelAnimationFrame(scene.fn.drawAnimFrame);
+          }
+          button.setAttribute('aria-label', enabled ? 'Pause animation' : 'Play animation');
+          button.title = button.getAttribute('aria-label');
+          button.classList.toggle('paused', !enabled);
+        }
+
+        setMotion(!reducedMotion.matches);
+        button.hidden = false;
+        button.addEventListener('click', () => setMotion(!scene.particles.move.enable));
+        reducedMotion.addEventListener('change', event => setMotion(!event.matches));
+      });
     });
   </script>
 </header>

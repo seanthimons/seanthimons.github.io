@@ -1,9 +1,16 @@
 ---
 title: "Sean Thimons"
+page-layout: full
 format:
   html:
+    body-classes: page-home
+    css: home.css
+    anchor-sections: false
     template-partials:
       - title-block.html
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@60,500&display=swap">
 listing:
   id: recent-posts
   contents: posts
@@ -14,23 +21,60 @@ resources:
   - particles.json
 ---
 
-I'm a Physical Scientist at the U.S. Environmental Protection Agency, focusing on **chemical risk assessment** for oil and gas wastewater, industrial wastewater, and water reuse. My research aims to enhance wastewater characterization for reuse, **prioritize emerging wastewater compounds**, and develop rapid chemical risk evaluation methods using high-throughput data.
+::::: {.home-row}
 
-I hold an M.S. in Water Resources, Science & Technology from Texas A&M University – San Antonio, where my thesis explored **advanced treatment methods** for hypersaline brines and oil/gas waste streams.
+:::: {.bio}
+## About me
 
-My work includes supporting EPA's Strategic Research Action Plans, focusing on **risk characterization for water reuse**, **data curation** for chemical safety, and **technical assistance** for drinking water projects. I've developed applications for lead service-line inventory validation and site prioritization for water quality analysis. With the New Mexico Produced Water Research Consortium, I develop **risk-based workflows** for assessing treated produced water for reuse.
+I’m a physical scientist at the **U.S. Environmental Protection Agency**. I study which chemicals in wastewater from factories and oil and gas wells pose the greatest risks for water reuse.
 
-I also contribute to tools like the [CompTox Chemistry Dashboard](https://comptox.epa.gov/dashboard/), [Cheminformatics Toolbox](https://www.epa.gov/comptox-tools/cheminformatics), and [ECOTOX](https://cfpub.epa.gov/ecotox/index.cfm) Knowledgebase, enhancing analysis capabilities for thousands of compounds.
+I build **open-source tools in R** to help researchers screen chemicals, compare water samples, and decide which sites need a closer look.
 
-Outside of work, I volunteer as a **data scientist** for a research group focused on reducing homelessness using **machine learning** and artificial intelligence.
+Outside of work, I [volunteer](volunteer.qmd) with a research group that uses machine learning to help prevent homelessness.
 
-[View My Projects &rarr;](projects.qmd){.btn .btn-primary}
+<details>
+<summary>More about my research</summary>
 
-## Recent Posts
+I earned my M.S. in Water Resources, Science & Technology at Texas A&M University – San Antonio. My thesis explored advanced treatments for hypersaline brines and wastewater from oil and gas production. With the New Mexico Produced Water Research Consortium, I develop methods for assessing the risks of reusing treated produced water.
+
+At EPA, I support the Strategic Research Action Plans through chemical safety data curation, rapid risk assessment using high-throughput data, and technical assistance on drinking water projects. I’ve also built applications to validate lead service line inventories.
+
+I contribute to the [CompTox Chemistry Dashboard](https://comptox.epa.gov/dashboard/), the [Cheminformatics Toolbox](https://www.epa.gov/comptox-tools/cheminformatics), and the [ECOTOX Knowledgebase](https://cfpub.epa.gov/ecotox/index.cfm).
+
+[View my CV →](resume.qmd)
+</details>
+::::
+
+:::: {.featured}
+## Selected work [All projects →](projects.qmd){.section-link} {#selected-work}
+
+::: {.hexwall}
+- [![CompToxR](assets/logos/wall/comptoxR_hex.webp)](https://github.com/seanthimons/ComptoxR "CompToxR on GitHub")
+- [![CONCERT](assets/logos/wall/concert.webp)](https://github.com/seanthimons/concert "CONCERT on GitHub")
+- [![scytale](assets/logos/scytale.svg)](https://github.com/seanthimons/scytale "scytale on GitHub")
+- [![singlehit](assets/logos/wall/singlehit.webp)](https://github.com/seanthimons/singlehit "singlehit on GitHub")
+- [![CHORUS](assets/logos/wall/chorus.webp)](https://github.com/seanthimons/chorus "CHORUS on GitHub")
+- [![boosterpak](assets/logos/wall/boosterpak.webp)](https://github.com/seanthimons/boosterpak "boosterpak on GitHub")
+- [![Serapeum](assets/logos/wall/serapeum.webp)](https://github.com/seanthimons/serapeum "Serapeum on GitHub")
+- [![specmill](assets/logos/wall/specmill.webp)](https://github.com/seanthimons/specmill "specmill on GitHub")
+:::
+::::
+
+:::::
+
+::::: {.home-row}
+
+:::: {.writing}
+## Recent posts [All posts →](blog.qmd){.section-link} {#recent-posts}
 
 ::: {#recent-posts}
 :::
+::::
 
-## Currently Reading
+:::: {.bookshelf}
+## Currently reading
 
 {{< include _reading.md >}}
+::::
+
+:::::
