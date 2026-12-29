@@ -1,0 +1,292 @@
+---
+title: "Tidy Tuesday: Hybrid cost more per paper than gold"
+author: "Sean Thimons"
+date: "2026-12-29"
+description: "From 2015 to 2018, the estimated fee for an open access paper in a hybrid journal was higher than in a fee-charging gold journal at all five big publishers."
+categories:
+  - tidytuesday
+  - R
+  - publishing
+  - data-visualization
+execute:
+  freeze: auto
+---
+
+```{r}
+#| label: pseudo-hero-palette
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 10
+#| fig-height: 1.35
+#| out-width: 100%
+#| dpi: 300
+
+library(ggplot2)
+library(paletteer)
+library(tibble)
+
+palette_name   <- "Lakota"
+palette_source <- "MetBrewer"
+palette_id     <- paste0(palette_source, "::", palette_name)
+
+swatch_df <- tibble(
+  xmin = 0:4,
+  fill = as.character(paletteer::paletteer_d(palette_id))[1:5]
+)
+
+p_hero <- ggplot(swatch_df) +
+  geom_rect(aes(xmin = xmin, xmax = xmin + 1, ymin = 0, ymax = 1, fill = fill)) +
+  scale_fill_identity() +
+  annotate("text", x = 0, y = -0.22, hjust = 0, fontface = "bold", size = 4.1,
+    label = paste0("Palette: ", palette_name)) +
+  annotate("text", x = 5, y = -0.22, hjust = 1, color = "grey35", size = 3.6,
+    label = paste0("Source: ", palette_source)) +
+  coord_cartesian(xlim = c(0, 5), ylim = c(-0.35, 1), clip = "off", expand = FALSE) +
+  theme_void() +
+  theme(plot.margin = margin(5.5, 0, 18, 0))
+
+p_hero
+```
+
+# Preface
+
+From the [TidyTuesday repository](https://github.com/rfordatascience/tidytuesday/blob/main/data/2026/2026-12-29/readme.md).
+
+> This week we are exploring how much researchers pay to publish their work in open access journals.
+
+The data comes from [Butler and colleagues (2023)](https://doi.org/10.1162/qss_a_00272), who estimated article processing charges (APCs) for Elsevier, Sage, Springer Nature, Taylor & Francis and Wiley from 2015 to 2018. The files are on [Zenodo](https://doi.org/10.5281/zenodo.7086420).
+
+A gold journal is open access throughout. A hybrid journal is a subscription journal where authors can pay to open a single article. I wanted to know which one cost more per paper.
+
+## Loading necessary packages
+
+```{r}
+#| label: booster-pack
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(skimr)
+library(paletteer)
+library(tidytuesdayR)
+```
+
+# Load raw data from package
+
+```{r}
+#| label: raw-data-load
+#| output: false
+
+raw <- tidytuesdayR::tt_load('2026-12-29')
+
+apc <- raw$apc
+oecd <- raw$oecd
+```
+
+# Exploratory Data Analysis
+
+```{r}
+#| label: eda-apc
+
+apc %>%
+  select(oa_status, pub_year, n_doi, apc_lower_total, apc_upper_total) %>%
+  skim()
+
+apc %>%
+  group_by(oa_status) %>%
+  summarise(
+    journal_years = n(),
+    zero_fee_journal_years = sum(apc_upper_total == 0),
+    papers = sum(n_doi),
+    estimated_usd = sum(apc_upper_total)
+  )
+```
+
+Each row is one journal, in one year, with one open access status. I divide the estimated fee total by the number of papers, so big journals count for more than small ones. The table has a lower and an upper estimate. The lower one sums to about $1.06 billion, which matches the figure in the paper. I use the upper one, because it gives the smaller gap between hybrid and gold.
+
+The zeros are a problem. Some journal-years are listed with a fee of zero, mostly gold ones. A few of the notes say there was no publication fee or that a society paid, but most have no note. Leaving them in pulls the gold average down and makes hybrid look worse. So the main comparison uses only journal-years with a fee above zero, and the chart shows the all-journal gold average next to it.
+
+# What a paper cost
+
+```{r}
+#| label: per-paper
+
+per_paper <- apc %>%
+  group_by(parent_publisher, oa_status) %>%
+  summarise(
+    all_journals = sum(apc_upper_total) / sum(n_doi),
+    fee_charging = sum(apc_upper_total) / sum(n_doi[apc_upper_total > 0]),
+    free_share = sum(n_doi[apc_upper_total == 0]) / sum(n_doi),
+    .groups = "drop"
+  )
+
+per_paper
+
+gaps <- per_paper %>%
+  select(parent_publisher, oa_status, fee_charging) %>%
+  pivot_wider(names_from = oa_status, values_from = fee_charging) %>%
+  mutate(gap = hybrid - gold)
+
+gaps
+
+by_year <- apc %>%
+  filter(apc_upper_total > 0) %>%
+  group_by(parent_publisher, pub_year, oa_status) %>%
+  summarise(usd = sum(apc_upper_total) / sum(n_doi), .groups = "drop") %>%
+  pivot_wider(names_from = oa_status, values_from = usd)
+
+# The oecd table multiplies per-page rates by papers, not pages,
+# so take each journal-year's per-paper fee from the apc table instead
+by_field <- oecd %>%
+  select(-oa_status) %>%
+  inner_join(
+    apc %>% transmute(`sourceid-year-oa`, oa_status, fee = apc_upper_total / n_doi),
+    by = "sourceid-year-oa"
+  ) %>%
+  filter(fee > 0) %>%
+  group_by(oecd_major, oa_status) %>%
+  summarise(usd = sum(fee * n_dois) / sum(n_dois), .groups = "drop") %>%
+  pivot_wider(names_from = oa_status, values_from = usd)
+
+by_field
+
+stopifnot(
+  nrow(gaps) == 5,
+  nrow(by_year) == 20,
+  all(by_year$hybrid > by_year$gold),
+  all(by_field$hybrid > by_field$gold)
+)
+```
+
+Hybrid comes out higher for every publisher. It's also higher in all 20 publisher-year pairs, and in each of the six broad fields when the publishers are pooled.
+
+## The Cell Reports problem
+
+One large Elsevier journal needs its own check. *Cell Reports* is listed at $5,000 a paper in 2015 and 2018, but at $0 in both estimates for 2016. (In 2017 only the lower estimate is $0.) That 2016 zero looks more like a gap in the data than a free year, so here is Elsevier with those papers priced at $5,000.
+
+```{r}
+#| label: cell-reports-sensitivity
+
+cell_reports <- apc %>%
+  mutate(
+    apc_upper_total = if_else(
+      source_title == "Cell Reports" & pub_year == 2016,
+      5000 * n_doi,
+      apc_upper_total
+    )
+  ) %>%
+  filter(parent_publisher == "Elsevier", apc_upper_total > 0)
+
+sensitivity <- bind_rows(
+  cell_reports %>% mutate(period = as.character(pub_year)),
+  cell_reports %>% mutate(period = "2015-18")
+) %>%
+  group_by(period, oa_status) %>%
+  summarise(usd = sum(apc_upper_total) / sum(n_doi), .groups = "drop") %>%
+  pivot_wider(names_from = oa_status, values_from = usd) %>%
+  mutate(gap = hybrid - gold)
+
+sensitivity
+
+stopifnot(nrow(sensitivity) == 5, all(sensitivity$gap > 0))
+```
+
+Hybrid is still higher over the four years, but Elsevier's gap falls to about $250, and 2016 on its own is a tie: $2,793 for gold and $2,796 for hybrid. Elsevier's number is the shakiest of the five.
+
+```{r}
+#| label: hero-dumbbell
+#| fig-alt: "Dumbbell chart of estimated open access fee per paper at five publishers, 2015 to 2018. Hybrid journals are higher than fee-charging gold journals at all of them. The gap is largest at Sage and smallest at Elsevier. Including zero-fee gold journals lowers Elsevier's gold average sharply."
+#| message: false
+#| warning: false
+#| fig-width: 10
+#| fig-height: 6.5
+#| dpi: 300
+#| fig-cap: "Estimated APC per paper in US dollars, 2015–18, upper estimate. Filled circles use journal-years that charged a fee. Open circles add the zero-fee ones back into the gold average. These are estimates built from list prices, not records of what anyone paid."
+
+pal <- as.character(paletteer::paletteer_d("MetBrewer::Lakota"))
+cols <- c(gold = pal[4], hybrid = pal[6])
+paper <- "#FAF8F3"
+
+plot_df <- per_paper %>%
+  mutate(parent_publisher = factor(parent_publisher,
+    levels = gaps %>% arrange(gap) %>% pull(parent_publisher)))
+
+gap_df <- gaps %>%
+  mutate(parent_publisher = factor(parent_publisher, levels = levels(plot_df$parent_publisher)))
+
+elsevier <- per_paper %>% filter(parent_publisher == "Elsevier", oa_status == "gold")
+elsevier_y <- match("Elsevier", levels(plot_df$parent_publisher))
+
+p <- ggplot(plot_df, aes(y = parent_publisher)) +
+  geom_segment(data = gap_df, aes(x = gold, xend = hybrid, yend = parent_publisher),
+    linewidth = 3, color = "grey80") +
+  geom_point(data = plot_df %>% filter(oa_status == "gold"), aes(x = all_journals),
+    shape = 21, size = 4, stroke = 1.2, color = cols[["gold"]], fill = paper) +
+  geom_point(aes(x = fee_charging, color = oa_status), size = 5.5) +
+  geom_text(aes(x = fee_charging, color = oa_status,
+    label = scales::dollar(fee_charging, accuracy = 1),
+    hjust = if_else(oa_status == "gold", 1.2, -0.2)), size = 3.8, fontface = "bold",
+    vjust = -0.9) +
+  geom_text(data = gap_df, aes(x = 4300, label = paste0("+", scales::dollar(gap, accuracy = 1))),
+    hjust = 1, size = 4.2, fontface = "bold", color = "grey20") +
+  annotate("text", x = 4300, y = 5.55, hjust = 1, size = 3.4, color = "grey35",
+    label = "Hybrid minus gold") +
+  annotate("text", x = elsevier$all_journals, y = elsevier_y + 0.42, hjust = 0.2,
+    size = 3.3, color = "grey25",
+    label = sprintf("%.0f%% of Elsevier's gold papers are listed at $0",
+      100 * elsevier$free_share)) +
+  scale_color_manual(values = cols, guide = "none") +
+  scale_x_continuous(limits = c(500, 4300), breaks = seq(1000, 3500, 500),
+    labels = scales::label_dollar()) +
+  scale_y_discrete(expand = expansion(add = c(0.5, 0.8))) +
+  labs(
+    title = "Hybrid cost more per paper at all five publishers",
+    subtitle = "Orange: gold journals. Navy: hybrid journals. Open circles: gold including zero-fee journals.",
+    x = "Estimated fee per paper", y = NULL,
+    caption = "Source: Butler et al. (2023) via TidyTuesday 2026-12-29"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.background = element_rect(fill = paper, color = NA),
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    plot.title = element_text(face = "bold", size = 20, color = cols[["hybrid"]]),
+    plot.subtitle = element_text(color = "grey25"),
+    plot.title.position = "plot",
+    plot.caption.position = "plot",
+    plot.caption = element_text(color = "grey40", hjust = 0),
+    axis.text.y = element_text(color = "grey10", face = "bold"),
+    plot.margin = margin(16, 16, 12, 16)
+  )
+
+p
+```
+
+The gap runs from about $370 per paper at Elsevier to about $1,220 at Sage. Elsevier is also where the zero-fee journals matter most. With them included, its gold average drops from $2,423 to $1,273.
+
+# Total fees by year
+
+```{r}
+#| label: by-year-totals
+
+apc %>%
+  group_by(pub_year, oa_status) %>%
+  summarise(
+    papers = sum(n_doi),
+    estimated_usd = sum(apc_upper_total),
+    .groups = "drop"
+  )
+```
+
+Gold still brought in more money in every year. Hybrid grew faster, though, from about $72 million in 2015 to $149 million in 2018, while gold went from $130 million to $210 million.
+
+# Final thoughts and takeaways
+
+If you paid to open one article in a subscription journal from one of these five, the estimated fee was higher on average than in one of their gold journals that charged. The journal also still had subscriptions coming in, which this dataset says nothing about.
+
+::: {.callout-important}
+## These fees are estimates
+
+The fees are built from list prices, some of them taken from earlier or later years. They don't record waivers, discounts or institutional agreements, or who actually paid. This is also not a matched comparison. Gold and hybrid journals differ in field, age and prestige, so the gap is not what one paper would have saved by going elsewhere. I only compared fields with the publishers pooled, so a single publisher in a single field could run the other way. And the data stops in 2018.
+:::
