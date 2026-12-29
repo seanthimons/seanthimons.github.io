@@ -1,17 +1,51 @@
 args <- commandArgs(trailingOnly = FALSE)
 script_arg <- grep("^--file=", args, value = TRUE)
-script_dir <- if (length(script_arg)) dirname(normalizePath(sub("^--file=", "", script_arg[[1]]))) else getwd()
+script_dir <- if (length(script_arg)) {
+  dirname(normalizePath(sub("^--file=", "", script_arg[[1]])))
+} else {
+  getwd()
+}
 out <- file.path(script_dir, "palette-swatches.png")
 png(out, width = 1600, height = 1200, res = 150, type = "cairo")
 par(mar = c(0, 0, 0, 0), bg = "#FFFFFF", family = "sans")
 plot.new()
 plot.window(xlim = c(0, 1600), ylim = c(0, 1200), xaxs = "i", yaxs = "i")
-text(70, 1135, "DAY 02 / PALETTE STUDIES", adj = 0, cex = 1.7, col = "#263B43", font = 2)
-text(70, 1080, "Paper + contour ink. Right panel previews fine line contrast.", adj = 0, cex = 1, col = "#626666")
+text(
+  70,
+  1135,
+  "DAY 02 / PALETTE STUDIES",
+  adj = 0,
+  cex = 1.7,
+  col = "#263B43",
+  font = 2
+)
+text(
+  70,
+  1080,
+  "Paper + contour ink. Right panel previews fine line contrast.",
+  adj = 0,
+  cex = 1,
+  col = "#626666"
+)
 palettes <- list(
-  list(name = "Limestone & ink", bg = "#F5F1E8", ink = "#263B43", note = "Recommended / warm paper, cool blue-black"),
-  list(name = "Iron oxide", bg = "#F7F0E5", ink = "#804737", note = "Warm / geological engraving"),
-  list(name = "Night survey", bg = "#18282D", ink = "#D3CDBB", note = "Dark / pale mineral linework")
+  list(
+    name = "Limestone & ink",
+    bg = "#F5F1E8",
+    ink = "#263B43",
+    note = "Recommended / warm paper, cool blue-black"
+  ),
+  list(
+    name = "Iron oxide",
+    bg = "#F7F0E5",
+    ink = "#804737",
+    note = "Warm / geological engraving"
+  ),
+  list(
+    name = "Night survey",
+    bg = "#18282D",
+    ink = "#D3CDBB",
+    note = "Dark / pale mineral linework"
+  )
 )
 for (i in seq_along(palettes)) {
   p <- palettes[[i]]

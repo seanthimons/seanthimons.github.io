@@ -28,8 +28,13 @@ project_dir <- here::here()
 
 # --- Locate freeze JSON ---
 freeze_json_path <- file.path(
-  project_dir, "_freeze", "posts", post_slug, post_slug,
-  "execute-results", "html.json"
+  project_dir,
+  "_freeze",
+  "posts",
+  post_slug,
+  post_slug,
+  "execute-results",
+  "html.json"
 )
 
 if (!file.exists(freeze_json_path)) {
@@ -45,7 +50,9 @@ freeze <- jsonlite::fromJSON(freeze_json_path, simplifyVector = FALSE)
 md <- freeze$result$markdown
 
 if (is.null(md) || nchar(md) < 100) {
-  cat('{"status":"fail","issues":["Freeze markdown is empty or trivially short"]}\n')
+  cat(
+    '{"status":"fail","issues":["Freeze markdown is empty or trivially short"]}\n'
+  )
   quit(status = 1)
 }
 
@@ -59,19 +66,28 @@ n_empty_tibbles <- sum(empty_tibble_matches > 0)
 if (n_empty_tibbles > 0) {
   # Extract context around each empty tibble for diagnostics
   positions <- as.integer(empty_tibble_matches[empty_tibble_matches > 0])
-  contexts <- vapply(positions, function(pos) {
-    # Grab ~300 chars before the empty tibble to find the code that produced it
-    before <- substr(md, max(1, pos - 300), pos - 1)
-    # Clean up for readable diagnostics
-    before <- gsub("\\n", " | ", before)
-    before <- substr(before, max(1, nchar(before) - 150), nchar(before))
-    trimws(paste0("...context: ", before, " => produced 0 rows"))
-  }, character(1))
+  contexts <- vapply(
+    positions,
+    function(pos) {
+      # Grab ~300 chars before the empty tibble to find the code that produced it
+      before <- substr(md, max(1, pos - 300), pos - 1)
+      # Clean up for readable diagnostics
+      before <- gsub("\\n", " | ", before)
+      before <- substr(before, max(1, nchar(before) - 150), nchar(before))
+      trimws(paste0("...context: ", before, " => produced 0 rows"))
+    },
+    character(1)
+  )
 
-  issues <- c(issues, paste0(
-    "EMPTY_DATA: Found ", n_empty_tibbles, " zero-row tibble(s) in rendered output. ",
-    paste(contexts, collapse = "; ")
-  ))
+  issues <- c(
+    issues,
+    paste0(
+      "EMPTY_DATA: Found ",
+      n_empty_tibbles,
+      " zero-row tibble(s) in rendered output. ",
+      paste(contexts, collapse = "; ")
+    )
+  )
 }
 
 # --- Check 2: Suspiciously uniform computed columns ---
@@ -91,36 +107,46 @@ for (block in tibble_blocks) {
   if (length(data_lines) >= 3) {
     # Check if any numeric column has identical values across all rows
     # Split each line and look for repeated values
-    values_by_col <- tryCatch({
-      # Parse as a simple space-separated table
-      parsed <- lapply(data_lines, function(l) {
-        parts <- trimws(strsplit(trimws(l), "\\s{2,}")[[1]])
-        parts
-      })
-      # Transpose to get columns
-      n_cols <- min(sapply(parsed, length))
-      if (n_cols >= 2) {
-        cols <- lapply(seq_len(n_cols), function(j) {
-          sapply(parsed, function(row) if (j <= length(row)) row[j] else NA)
+    values_by_col <- tryCatch(
+      {
+        # Parse as a simple space-separated table
+        parsed <- lapply(data_lines, function(l) {
+          parts <- trimws(strsplit(trimws(l), "\\s{2,}")[[1]])
+          parts
         })
-        cols
-      } else {
-        NULL
-      }
-    }, error = function(e) NULL)
+        # Transpose to get columns
+        n_cols <- min(lengths(parsed))
+        if (n_cols >= 2) {
+          cols <- lapply(seq_len(n_cols), function(j) {
+            sapply(parsed, function(row) if (j <= length(row)) row[j] else NA)
+          })
+          cols
+        } else {
+          NULL
+        }
+      },
+      error = function(e) NULL
+    )
 
     if (!is.null(values_by_col)) {
       for (col_vals in values_by_col) {
         # Check if all values are the same number (especially 1, 0, or 100)
         nums <- suppressWarnings(as.numeric(col_vals))
-        if (!any(is.na(nums)) && length(unique(nums)) == 1 && length(nums) >= 3) {
+        if (!anyNA(nums) && length(unique(nums)) == 1 && length(nums) >= 3) {
           val <- unique(nums)
           if (val %in% c(0, 1, 100)) {
-            issues <- c(issues, paste0(
-              "UNIFORM_VALUES: A computed column has the value ", val,
-              " for all ", length(nums), " rows — likely a filter/logic bug. ",
-              "First few data lines: ", paste(head(data_lines, 3), collapse = " | ")
-            ))
+            issues <- c(
+              issues,
+              paste0(
+                "UNIFORM_VALUES: A computed column has the value ",
+                val,
+                " for all ",
+                length(nums),
+                " rows — likely a filter/logic bug. ",
+                "First few data lines: ",
+                paste(head(data_lines, 3), collapse = " | ")
+              )
+            )
           }
         }
       }
@@ -132,47 +158,78 @@ for (block in tibble_blocks) {
 # Count figure references in the markdown: knitr plots, other images a code cell printed (knitr::include_graphics,
 # as the map posts use), and htmlwidgets. Images written in the prose do not count.
 fig_refs <- regmatches(md, gregexpr("figure-html/[^)\"]+\\.png", md))[[1]]
-image_refs <- regmatches(md, gregexpr(
-  "::: \\{\\.cell-output-display\\}\\s*!\\[[^]]*\\]\\([^)]+\\.(png|jpe?g)\\)", md, perl = TRUE
-))[[1]]
+image_refs <- regmatches(
+  md,
+  gregexpr(
+    "::: \\{\\.cell-output-display\\}\\s*!\\[[^]]*\\]\\([^)]+\\.(png|jpe?g)\\)",
+    md,
+    perl = TRUE
+  )
+)[[1]]
 image_refs <- image_refs[!grepl("figure-html/", image_refs, fixed = TRUE)]
 widget_refs <- regmatches(md, gregexpr("class=\"[^\"]*html-widget", md))[[1]]
 n_figs <- length(fig_refs) + length(image_refs) + length(widget_refs)
 
 if (n_figs == 0) {
-  issues <- c(issues, "NO_PLOTS: No plots, images or widgets referenced in rendered output")
+  issues <- c(
+    issues,
+    "NO_PLOTS: No plots, images or widgets referenced in rendered output"
+  )
 } else {
   # Check actual figure files on disk
   freeze_fig_dir <- file.path(
-    project_dir, "_freeze", "posts", post_slug, post_slug, "figure-html"
+    project_dir,
+    "_freeze",
+    "posts",
+    post_slug,
+    post_slug,
+    "figure-html"
   )
   if (dir.exists(freeze_fig_dir)) {
     pngs <- list.files(freeze_fig_dir, pattern = "\\.png$", full.names = TRUE)
-    small_plots <- pngs[file.size(pngs) < 15000]  # <15KB is suspicious
+    small_plots <- pngs[file.size(pngs) < 15000] # <15KB is suspicious
     if (length(small_plots) > 0) {
-      issues <- c(issues, paste0(
-        "SMALL_PLOTS: ", length(small_plots), " of ", length(pngs),
-        " plot image(s) are under 15KB (likely empty axes): ",
-        paste(basename(small_plots), collapse = ", ")
-      ))
+      issues <- c(
+        issues,
+        paste0(
+          "SMALL_PLOTS: ",
+          length(small_plots),
+          " of ",
+          length(pngs),
+          " plot image(s) are under 15KB (likely empty axes): ",
+          paste(basename(small_plots), collapse = ", ")
+        )
+      )
     }
   }
 }
 
 # --- Check 4: R errors or warnings in output ---
 error_patterns <- c(
-  "Error in ", "Error:", "could not find function",
-  "object '.+' not found", "unused argument",
-  "Joining with `by = join_by\\(\\)`",  # accidental cross-join
+  "Error in ",
+  "Error:",
+  "could not find function",
+  "object '.+' not found",
+  "unused argument",
+  "Joining with `by = join_by\\(\\)`", # accidental cross-join
   "no non-missing arguments to"
 )
 for (pat in error_patterns) {
   if (grepl(pat, md, perl = TRUE)) {
-    match_ctx <- regmatches(md, regexpr(paste0(".{0,80}", pat, ".{0,80}"), md, perl = TRUE))
-    issues <- c(issues, paste0(
-      "R_ERROR: Found '", pat, "' in rendered output: ...",
-      gsub("\\n", " ", substr(match_ctx, 1, 200)), "..."
-    ))
+    match_ctx <- regmatches(
+      md,
+      regexpr(paste0(".{0,80}", pat, ".{0,80}"), md, perl = TRUE)
+    )
+    issues <- c(
+      issues,
+      paste0(
+        "R_ERROR: Found '",
+        pat,
+        "' in rendered output: ...",
+        gsub("\\n", " ", substr(match_ctx, 1, 200)),
+        "..."
+      )
+    )
   }
 }
 
@@ -180,23 +237,33 @@ for (pat in error_patterns) {
 # Strip code blocks and YAML, count narrative words
 narrative <- gsub("```.*?```", "", md, perl = TRUE)
 narrative <- gsub("---.*?---", "", narrative, perl = TRUE)
-narrative <- gsub("#\\|.*", "", narrative)  # chunk options
+narrative <- gsub("#\\|.*", "", narrative) # chunk options
 word_count <- length(strsplit(trimws(narrative), "\\s+")[[1]])
 
 if (word_count < 200) {
-  issues <- c(issues, paste0(
-    "THIN_CONTENT: Post has only ~", word_count,
-    " words of narrative content (minimum: 200)"
-  ))
+  issues <- c(
+    issues,
+    paste0(
+      "THIN_CONTENT: Post has only ~",
+      word_count,
+      " words of narrative content (minimum: 200)"
+    )
+  )
 }
 
 # --- Check 6: Data loading produced rows ---
 # Look for skim output — "Number of rows" should be > 0
-skim_rows <- regmatches(md, regexpr("Number of rows\\s*\\|\\s*(\\d+)", md, perl = TRUE))
+skim_rows <- regmatches(
+  md,
+  regexpr("Number of rows\\s*\\|\\s*(\\d+)", md, perl = TRUE)
+)
 if (length(skim_rows) > 0) {
   row_count <- as.integer(sub(".*\\|\\s*(\\d+)", "\\1", skim_rows[1]))
   if (!is.na(row_count) && row_count == 0) {
-    issues <- c(issues, "EMPTY_DATASET: skim() reports 0 rows — data loading likely failed")
+    issues <- c(
+      issues,
+      "EMPTY_DATASET: skim() reports 0 rows — data loading likely failed"
+    )
   }
 }
 
