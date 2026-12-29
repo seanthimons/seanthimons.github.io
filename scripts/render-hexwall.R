@@ -14,5 +14,9 @@ for (logo in list.files(logos, pattern = "\\.png$", full.names = TRUE)) {
     image_trim() %>%
     image_resize("336x388!") %>%
     image_strip() %>%
-    image_write(file.path(output, paste0(name, ".webp")), format = "webp", quality = 90)
+    image_write(
+      file.path(output, paste0(name, ".webp")),
+      format = "webp",
+      quality = 90
+    )
 }

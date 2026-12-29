@@ -41,9 +41,9 @@ save_palette <- function(palette, path = PALETTE_JSON) {
 # ----------------------------------------------------------------------------
 
 #' Add a new color to the palette
-#' 
-#' @param category Character. Which section: "core", "metallic_compounds", 
-#'   "minerals", "flame_test", "spectral", "biological", "historical", 
+#'
+#' @param category Character. Which section: "core", "metallic_compounds",
+#'   "minerals", "flame_test", "spectral", "biological", "historical",
 #'   "fountain_pen_inks", "toxic_beautiful"
 #' @param id Character. Snake_case identifier (e.g., "ruby_laser")
 #' @param hex Character. Hex color code including # (e.g., "#E0115F")
@@ -54,7 +54,7 @@ save_palette <- function(palette, path = PALETTE_JSON) {
 #' @param use Character vector. Optional suggested uses
 #' @param wavelength_nm Numeric. Optional wavelength in nanometers
 #' @param toxic Logical. Optional flag for toxic pigments
-#' 
+#'
 #' @examples
 #' add_color(
 #'   category = "spectral",
@@ -81,70 +81,88 @@ add_color <- function(
 ) {
   # Validate hex
 
-if (!grepl("^#[0-9A-Fa-f]{6}$", hex)) {
+  if (!grepl("^#[0-9A-Fa-f]{6}$", hex)) {
     cli_abort("Invalid hex color: {hex}. Must be format #RRGGBB")
   }
-  
 
   # Load existing palette
   palette <- load_palette(path)
-  
+
   # Check category exists
   valid_categories <- c(
-    "core", "section_accents", "metallic_compounds", "minerals", 
-    "flame_test", "spectral", "biological", "historical", 
-    "fountain_pen_inks", "toxic_beautiful"
+    "core",
+    "section_accents",
+    "metallic_compounds",
+    "minerals",
+    "flame_test",
+    "spectral",
+    "biological",
+    "historical",
+    "fountain_pen_inks",
+    "toxic_beautiful"
   )
-  
+
   if (!category %in% valid_categories) {
     cli_abort(c(
       "Invalid category: {category}",
       "i" = "Valid categories: {.val {valid_categories}}"
     ))
   }
-  
+
   # Check if id already exists
   if (id %in% names(palette[[category]])) {
-    cli_warn("Color {.val {id}} already exists in {.val {category}}. Overwriting.")
+    cli_warn(
+      "Color {.val {id}} already exists in {.val {category}}. Overwriting."
+    )
   }
-  
+
   # Convert hex to RGB
   rgb_vals <- as.integer(col2rgb(hex))
-  
-# Build the color entry
+
+  # Build the color entry
   color_entry <- list(
     hex = hex,
     rgb = rgb_vals,
     name = name,
     description = description
   )
-  
+
   # Add optional fields
-  if (!is.null(formula)) color_entry$formula <- formula
-  if (!is.null(source)) color_entry$source <- source
-  if (!is.null(use)) color_entry$use <- use
-  if (!is.null(wavelength_nm)) color_entry$wavelength_nm <- wavelength_nm
-  if (!is.null(toxic)) color_entry$toxic <- toxic
-  
+  if (!is.null(formula)) {
+    color_entry$formula <- formula
+  }
+  if (!is.null(source)) {
+    color_entry$source <- source
+  }
+  if (!is.null(use)) {
+    color_entry$use <- use
+  }
+  if (!is.null(wavelength_nm)) {
+    color_entry$wavelength_nm <- wavelength_nm
+  }
+  if (!is.null(toxic)) {
+    color_entry$toxic <- toxic
+  }
+
   # Add to palette
   palette[[category]][[id]] <- color_entry
-  
+
   # Save
   save_palette(palette, path)
-  
+
   cli_alert_success("Added {.val {name}} ({.val {hex}}) to {.val {category}}")
-  
+
   # Show a preview
   preview_color(hex, name)
-  
+
   invisible(color_entry)
 }
 
 #' Add multiple colors at once from a data frame
-#' 
+#'
 #' @param colors_df Data frame with columns: category, id, hex, name, description
 #'   Optional columns: formula, source, use, wavelength_nm, toxic
-#' 
+#'
 #' @examples
 #' new_colors <- data.frame(
 #'   category = c("spectral", "spectral"),
@@ -156,10 +174,10 @@ if (!grepl("^#[0-9A-Fa-f]{6}$", hex)) {
 #' add_colors_bulk(new_colors)
 add_colors_bulk <- function(colors_df, path = PALETTE_JSON) {
   cli_progress_bar("Adding colors", total = nrow(colors_df))
-  
+
   for (i in seq_len(nrow(colors_df))) {
     row <- colors_df[i, ]
-    
+
     add_color(
       category = row$category,
       id = row$id,
@@ -172,10 +190,10 @@ add_colors_bulk <- function(colors_df, path = PALETTE_JSON) {
       toxic = row$toxic %||% NULL,
       path = path
     )
-    
+
     cli_progress_update()
   }
-  
+
   cli_progress_done()
   cli_alert_success("Added {nrow(colors_df)} colors")
 }
@@ -184,46 +202,46 @@ add_colors_bulk <- function(colors_df, path = PALETTE_JSON) {
 # Remove/Update Colors
 # ----------------------------------------------------------------------------
 #' Remove a color from the palette
-#' 
+#'
 #' @param category Character. The category containing the color
 #' @param id Character. The color's identifier
 remove_color <- function(category, id, path = PALETTE_JSON) {
   palette <- load_palette(path)
-  
+
   if (!id %in% names(palette[[category]])) {
     cli_abort("Color {.val {id}} not found in {.val {category}}")
   }
-  
+
   color_name <- palette[[category]][[id]]$name
   palette[[category]][[id]] <- NULL
-  
+
   save_palette(palette, path)
   cli_alert_success("Removed {.val {color_name}} from {.val {category}}")
 }
 
 #' Update an existing color
-#' 
+#'
 #' @param category Character. The category containing the color
 #' @param id Character. The color's identifier
 #' @param ... Named arguments to update (hex, name, description, etc.)
 update_color <- function(category, id, ..., path = PALETTE_JSON) {
   palette <- load_palette(path)
-  
+
   if (!id %in% names(palette[[category]])) {
     cli_abort("Color {.val {id}} not found in {.val {category}}")
   }
-  
+
   updates <- list(...)
-  
+
   for (field in names(updates)) {
     palette[[category]][[id]][[field]] <- updates[[field]]
-    
+
     # Recalculate RGB if hex changed
     if (field == "hex") {
       palette[[category]][[id]]$rgb <- as.integer(col2rgb(updates[[field]]))
     }
   }
-  
+
   save_palette(palette, path)
   cli_alert_success("Updated {.val {id}} in {.val {category}}")
 }
@@ -233,81 +251,94 @@ update_color <- function(category, id, ..., path = PALETTE_JSON) {
 # ----------------------------------------------------------------------------
 
 #' List all colors in a category
-#' 
+#'
 #' @param category Character. The category to list
 #' @return Data frame of colors
 list_colors <- function(category = NULL, path = PALETTE_JSON) {
   palette <- load_palette(path)
-  
+
   if (is.null(category)) {
     # List all categories
-    categories <- setdiff(names(palette), c("meta", "utilities", "semantic", "gradients"))
-    
+    categories <- setdiff(
+      names(palette),
+      c("meta", "utilities", "semantic", "gradients")
+    )
+
     cli_h1("Palette Categories")
     for (cat in categories) {
       n <- length(palette[[cat]])
       cli_li("{.val {cat}}: {n} colors")
     }
-    
+
     return(invisible(categories))
   }
-  
+
   # List colors in specific category
   colors <- palette[[category]]
-  
+
   if (is.null(colors)) {
     cli_abort("Category {.val {category}} not found")
   }
-  
+
   # Filter out _comment fields and non-list entries
   color_ids <- names(colors)
   color_ids <- color_ids[!grepl("^_", color_ids)]
   colors <- colors[color_ids]
   colors <- Filter(function(c) is.list(c) && !is.null(c$hex), colors)
-  
+
   # Build data frame
-  df <- do.call(rbind, lapply(names(colors), function(id) {
-    c <- colors[[id]]
-    data.frame(
-      id = id,
-      hex = c$hex,
-      name = c$name,
-      description = substr(c$description, 1, 50),
-      stringsAsFactors = FALSE
-    )
-  }))
-  
+  df <- do.call(
+    rbind,
+    lapply(names(colors), function(id) {
+      c <- colors[[id]]
+      data.frame(
+        id = id,
+        hex = c$hex,
+        name = c$name,
+        description = substr(c$description, 1, 50),
+        stringsAsFactors = FALSE
+      )
+    })
+  )
+
   cli_h2("{category}")
   print(df, row.names = FALSE)
-  
+
   invisible(df)
 }
 
 #' Search colors by name or description
-#' 
+#'
 #' @param query Character. Search term (case-insensitive)
 #' @return Data frame of matching colors
 search_colors <- function(query, path = PALETTE_JSON) {
   palette <- load_palette(path)
-  
+
   results <- list()
-  
-  categories <- setdiff(names(palette), c("meta", "utilities", "semantic", "gradients"))
-  
+
+  categories <- setdiff(
+    names(palette),
+    c("meta", "utilities", "semantic", "gradients")
+  )
+
   for (cat in categories) {
     color_ids <- names(palette[[cat]])
     color_ids <- color_ids[!grepl("^_", color_ids)]
-    
+
     for (id in color_ids) {
       c <- palette[[cat]][[id]]
-      
+
       # Skip non-list entries
-      if (!is.list(c) || is.null(c$hex)) next
-      
+      if (!is.list(c) || is.null(c$hex)) {
+        next
+      }
+
       # Search in name and description
-      if (grepl(query, c$name, ignore.case = TRUE) ||
+      if (
+        grepl(query, c$name, ignore.case = TRUE) ||
           grepl(query, c$description, ignore.case = TRUE) ||
-          grepl(query, c$formula %||% "", ignore.case = TRUE)) {
+          grepl(query, c$formula %||% "", ignore.case = TRUE)
+      ) {
         results[[length(results) + 1]] <- list(
           category = cat,
           id = id,
@@ -317,17 +348,17 @@ search_colors <- function(query, path = PALETTE_JSON) {
       }
     }
   }
-  
+
   if (length(results) == 0) {
     cli_alert_warning("No colors found matching {.val {query}}")
     return(invisible(NULL))
   }
-  
+
   df <- do.call(rbind, lapply(results, as.data.frame, stringsAsFactors = FALSE))
-  
+
   cli_h2("Search results for '{query}'")
   print(df, row.names = FALSE)
-  
+
   invisible(df)
 }
 
@@ -336,7 +367,7 @@ search_colors <- function(query, path = PALETTE_JSON) {
 # ----------------------------------------------------------------------------
 
 #' Preview a color in the console (with ANSI colors if supported)
-#' 
+#'
 #' @param hex Character. Hex color code
 #' @param name Character. Optional name to display
 preview_color <- function(hex, name = NULL) {
@@ -345,10 +376,10 @@ preview_color <- function(hex, name = NULL) {
   r <- rgb_vals[1]
   g <- rgb_vals[2]
   b <- rgb_vals[3]
-  
+
   # ANSI true color escape sequence
   block <- paste0("\033[48;2;", r, ";", g, ";", b, "m    \033[0m")
-  
+
   if (!is.null(name)) {
     cat(block, " ", name, " (", hex, ")\n", sep = "")
   } else {
@@ -357,24 +388,26 @@ preview_color <- function(hex, name = NULL) {
 }
 
 #' Preview all colors in a category
-#' 
+#'
 #' @param category Character. The category to preview
 preview_category <- function(category, path = PALETTE_JSON) {
   palette <- load_palette(path)
   colors <- palette[[category]]
-  
+
   if (is.null(colors)) {
     cli_abort("Category {.val {category}} not found")
   }
-  
+
   cli_h2(category)
-  
+
   color_ids <- names(colors)
   color_ids <- color_ids[!grepl("^_", color_ids)]
-  
+
   for (id in color_ids) {
     c <- colors[[id]]
-    if (!is.list(c) || is.null(c$hex)) next
+    if (!is.list(c) || is.null(c$hex)) {
+      next
+    }
     preview_color(c$hex, c$name)
   }
 }
@@ -384,7 +417,7 @@ preview_category <- function(category, path = PALETTE_JSON) {
 # ----------------------------------------------------------------------------
 
 #' Generate the HTML swatch page from the palette JSON
-#' 
+#'
 #' @param palette_path Path to the palette JSON
 #' @param output_path Path to write the HTML file
 #' @param site_title Your site name for nav
@@ -396,31 +429,61 @@ generate_swatch_html <- function(
   nav_links = list(Home = "index.html", Work = "work.html", Blog = "blog.html")
 ) {
   palette <- load_palette(palette_path)
-  
+
   # Category display config
   category_config <- list(
-    core = list(emoji = "🌊", title = "Core Phthalo Waters", 
-                desc = "The site's primary palette — phthalocyanine pigments and aquatic tones"),
-    section_accents = list(emoji = "🎨", title = "Section Accents",
-                           desc = "Distinct colors for different site sections"),
-    metallic_compounds = list(emoji = "⚗️", title = "Metallic Compounds",
-                              desc = "Colors from copper, iron, cobalt, and other transition metals"),
-    minerals = list(emoji = "💎", title = "Minerals & Ores",
-                    desc = "Natural mineral pigments — iron oxides, clays, and crystalline structures"),
-    flame_test = list(emoji = "🔥", title = "Flame Test Colors",
-                      desc = "Element identification via atomic emission — from Bunsen burner to fireworks"),
-    spectral = list(emoji = "💡", title = "Spectral Emissions",
-                    desc = "Laser lines, hydrogen series, and laboratory light sources"),
-    biological = list(emoji = "🌿", title = "Biological Pigments",
-                      desc = "Living color — photosynthesis, blood, autumn leaves"),
-    historical = list(emoji = "📜", title = "Historical Pigments",
-                      desc = "From cave paintings to Renaissance masters — pigments with stories"),
-    fountain_pen_inks = list(emoji = "🖋️", title = "Fountain Pen Inks",
-                             desc = "Classic formulations and iron gall chemistry"),
-    toxic_beautiful = list(emoji = "☠️", title = "Beautiful & Deadly",
-                           desc = "Gorgeous colors with murderous histories — arsenic, lead, and mercury")
+    core = list(
+      emoji = "🌊",
+      title = "Core Phthalo Waters",
+      desc = "The site's primary palette — phthalocyanine pigments and aquatic tones"
+    ),
+    section_accents = list(
+      emoji = "🎨",
+      title = "Section Accents",
+      desc = "Distinct colors for different site sections"
+    ),
+    metallic_compounds = list(
+      emoji = "⚗️",
+      title = "Metallic Compounds",
+      desc = "Colors from copper, iron, cobalt, and other transition metals"
+    ),
+    minerals = list(
+      emoji = "💎",
+      title = "Minerals & Ores",
+      desc = "Natural mineral pigments — iron oxides, clays, and crystalline structures"
+    ),
+    flame_test = list(
+      emoji = "🔥",
+      title = "Flame Test Colors",
+      desc = "Element identification via atomic emission — from Bunsen burner to fireworks"
+    ),
+    spectral = list(
+      emoji = "💡",
+      title = "Spectral Emissions",
+      desc = "Laser lines, hydrogen series, and laboratory light sources"
+    ),
+    biological = list(
+      emoji = "🌿",
+      title = "Biological Pigments",
+      desc = "Living color — photosynthesis, blood, autumn leaves"
+    ),
+    historical = list(
+      emoji = "📜",
+      title = "Historical Pigments",
+      desc = "From cave paintings to Renaissance masters — pigments with stories"
+    ),
+    fountain_pen_inks = list(
+      emoji = "🖋️",
+      title = "Fountain Pen Inks",
+      desc = "Classic formulations and iron gall chemistry"
+    ),
+    toxic_beautiful = list(
+      emoji = "☠️",
+      title = "Beautiful & Deadly",
+      desc = "Gorgeous colors with murderous histories — arsenic, lead, and mercury"
+    )
   )
-  
+
   # Helper to determine text color based on background brightness
   get_text_color <- function(hex) {
     rgb <- col2rgb(hex)
@@ -428,20 +491,25 @@ generate_swatch_html <- function(
     brightness <- (rgb[1] * 299 + rgb[2] * 587 + rgb[3] * 114) / 1000
     if (brightness > 128) "#1a1a2e" else "white"
   }
-  
+
   # Generate swatch HTML for a single color
   make_swatch <- function(color) {
     text_col <- get_text_color(color$hex)
-    
+
     formula_html <- if (!is.null(color$formula)) {
       glue('<div class="swatch-formula">{color$formula}</div>')
-    } else ""
-    
+    } else {
+      ""
+    }
+
     source_html <- if (!is.null(color$source)) {
       glue('<div class="swatch-source">{color$source}</div>')
-    } else ""
-    
-    glue('
+    } else {
+      ""
+    }
+
+    glue(
+      '
         <div class="swatch" onclick="copyColor(\'{color$hex}\')">
           <div class="swatch-color" style="background: {color$hex}; color: {text_col};">Aa</div>
           <div class="swatch-info">
@@ -451,29 +519,35 @@ generate_swatch_html <- function(
             <div class="swatch-desc">{color$description}</div>
             {source_html}
           </div>
-        </div>')
+        </div>'
+    )
   }
-  
+
   # Generate section HTML
   make_section <- function(category_id) {
     config <- category_config[[category_id]]
     colors <- palette[[category_id]]
-    
-    if (is.null(colors) || length(colors) == 0) return("")
-    
+
+    if (is.null(colors) || length(colors) == 0) {
+      return("")
+    }
+
     # Filter out _comment fields and non-list entries
     color_ids <- names(colors)
-    color_ids <- color_ids[!grepl("^_", color_ids)]  # Skip _comment, _meta, etc.
+    color_ids <- color_ids[!grepl("^_", color_ids)] # Skip _comment, _meta, etc.
     colors <- colors[color_ids]
-    
+
     # Filter to only actual color objects (lists with hex field)
     colors <- Filter(function(c) is.list(c) && !is.null(c$hex), colors)
-    
-    if (length(colors) == 0) return("")
-    
+
+    if (length(colors) == 0) {
+      return("")
+    }
+
     swatches <- paste(sapply(colors, make_swatch), collapse = "\n        ")
-    
-    glue('
+
+    glue(
+      '
     <!-- {toupper(config$title)} -->
     <div class="palette-section" id="{category_id}">
       <h2 class="section-title">{config$emoji} {config$title}</h2>
@@ -482,26 +556,39 @@ generate_swatch_html <- function(
         {swatches}
       </div>
     </div>
-')
+'
+    )
   }
-  
+
   # Generate TOC
-  toc_links <- paste(sapply(names(category_config), function(cat_id) {
-    config <- category_config[[cat_id]]
-    if (is.null(palette[[cat_id]]) || length(palette[[cat_id]]) == 0) return("")
-    glue('<a href="#{cat_id}">{config$emoji} {config$title}</a>')
-  }), collapse = "\n        ")
-  
+  toc_links <- paste(
+    sapply(names(category_config), function(cat_id) {
+      config <- category_config[[cat_id]]
+      if (is.null(palette[[cat_id]]) || length(palette[[cat_id]]) == 0) {
+        return("")
+      }
+      glue('<a href="#{cat_id}">{config$emoji} {config$title}</a>')
+    }),
+    collapse = "\n        "
+  )
+
   # Generate nav links
-  nav_html <- paste(sapply(names(nav_links), function(name) {
-    glue('<a href="{nav_links[[name]]}">{name}</a>')
-  }), collapse = "\n      ")
-  
+  nav_html <- paste(
+    sapply(names(nav_links), function(name) {
+      glue('<a href="{nav_links[[name]]}">{name}</a>')
+    }),
+    collapse = "\n      "
+  )
+
   # Generate all sections
-  sections_html <- paste(sapply(names(category_config), make_section), collapse = "\n")
-  
+  sections_html <- paste(
+    sapply(names(category_config), make_section),
+    collapse = "\n"
+  )
+
   # Full HTML template
-  html <- glue('<!DOCTYPE html>
+  html <- glue(
+    '<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -776,8 +863,9 @@ generate_swatch_html <- function(
     }}
   </script>
 </body>
-</html>')
-  
+</html>'
+  )
+
   writeLines(html, output_path)
   cli_alert_success("Generated swatch page: {.file {output_path}}")
 }
@@ -787,7 +875,7 @@ generate_swatch_html <- function(
 # ----------------------------------------------------------------------------
 
 #' Add a color and regenerate the HTML in one step
-#' 
+#'
 #' @inheritParams add_color
 #' @param regenerate Logical. Whether to regenerate the HTML after adding
 add_and_regenerate <- function(
@@ -815,7 +903,7 @@ add_and_regenerate <- function(
     wavelength_nm = wavelength_nm,
     toxic = toxic
   )
-  
+
   if (regenerate) {
     generate_swatch_html()
   }
@@ -826,7 +914,7 @@ add_and_regenerate <- function(
 # ----------------------------------------------------------------------------
 
 #' Get a color's hex value by category and id
-#' 
+#'
 #' @param category Character. The category
 #' @param id Character. The color id
 #' @return Character. The hex value
@@ -836,37 +924,42 @@ get_hex <- function(category, id, path = PALETTE_JSON) {
 }
 
 #' Get all hex values as a named vector
-#' 
+#'
 #' @param category Character. The category (or NULL for all)
 #' @return Named character vector of hex values
 get_all_hex <- function(category = NULL, path = PALETTE_JSON) {
   palette <- load_palette(path)
-  
+
   if (!is.null(category)) {
     colors <- palette[[category]]
     hexes <- sapply(colors, function(c) c$hex)
     names(hexes) <- sapply(colors, function(c) c$name)
     return(hexes)
   }
-  
+
   # All categories
   all_hexes <- c()
-  categories <- setdiff(names(palette), c("meta", "utilities", "semantic", "gradients"))
-  
+  categories <- setdiff(
+    names(palette),
+    c("meta", "utilities", "semantic", "gradients")
+  )
+
   for (cat in categories) {
     colors <- palette[[cat]]
     color_ids <- names(colors)
     color_ids <- color_ids[!grepl("^_", color_ids)]
     colors <- colors[color_ids]
     colors <- Filter(function(c) is.list(c) && !is.null(c$hex), colors)
-    
-    if (length(colors) == 0) next
-    
+
+    if (length(colors) == 0) {
+      next
+    }
+
     hexes <- sapply(colors, function(c) c$hex)
     names(hexes) <- sapply(colors, function(c) c$name)
     all_hexes <- c(all_hexes, hexes)
   }
-  
+
   all_hexes
 }
 
@@ -904,7 +997,7 @@ contrast_ratio <- function(hex1, hex2) {
   l1 <- relative_luminance(hex1)
   l2 <- relative_luminance(hex2)
   lighter <- max(l1, l2)
-  darker  <- min(l1, l2)
+  darker <- min(l1, l2)
   (lighter + 0.05) / (darker + 0.05)
 }
 
@@ -982,32 +1075,35 @@ audit_theme_contrast <- function(theme_name, path = THEMES_JSON) {
   bg <- colors$background
 
   cli_h2("Contrast Audit: {theme$name}")
-  cli_alert_info("Background: {bg} (luminance: {round(relative_luminance(bg), 3)})")
+  cli_alert_info(
+    "Background: {bg} (luminance: {round(relative_luminance(bg), 3)})"
+  )
 
   # Pairs to check: list(label, foreground_key, min_ratio_for_AA)
   # Headings get 3:1 (large text), body text gets 4.5:1
   pairs <- list(
-    list("heading",   colors$heading    %||% colors$text, 3.0),
-    list("text",      colors$text,                         4.5),
-    list("text_muted", colors$text_muted,                  4.5),
-    list("link",      colors$link,                         4.5),
-    list("link_hover", colors$link_hover,                  3.0),
-    list("code_text vs code_bg", colors$code_text,         4.5,
-         colors$code_bg)
+    list("heading", colors$heading %||% colors$text, 3.0),
+    list("text", colors$text, 4.5),
+    list("text_muted", colors$text_muted, 4.5),
+    list("link", colors$link, 4.5),
+    list("link_hover", colors$link_hover, 3.0),
+    list("code_text vs code_bg", colors$code_text, 4.5, colors$code_bg)
   )
 
   issues <- list()
 
   for (p in pairs) {
     label <- p[[1]]
-    fg    <- p[[2]]
+    fg <- p[[2]]
     min_aa <- p[[3]]
     check_bg <- if (length(p) >= 4) p[[4]] else bg
 
-    if (is.null(fg) || is.null(check_bg)) next
+    if (is.null(fg) || is.null(check_bg)) {
+      next
+    }
 
     ratio <- contrast_ratio(fg, check_bg)
-    pass_aa  <- ratio >= min_aa
+    pass_aa <- ratio >= min_aa
     pass_aaa <- ratio >= 7.0
 
     status <- if (pass_aaa) {
@@ -1018,18 +1114,24 @@ audit_theme_contrast <- function(theme_name, path = THEMES_JSON) {
       "FAIL"
     }
 
-    icon <- switch(status,
-      "AAA"  = cli::col_green("\u2713\u2713"),
-      "AA"   = cli::col_yellow("\u2713"),
+    icon <- switch(
+      status,
+      "AAA" = cli::col_green("\u2713\u2713"),
+      "AA" = cli::col_yellow("\u2713"),
       "FAIL" = cli::col_red("\u2717")
     )
 
-    cli_li("{icon} {label}: {fg} on {check_bg} = {round(ratio, 2)}:1 [{status}]")
+    cli_li(
+      "{icon} {label}: {fg} on {check_bg} = {round(ratio, 2)}:1 [{status}]"
+    )
 
     if (!pass_aa) {
       issues[[length(issues) + 1]] <- list(
-        label = label, fg = fg, bg = check_bg,
-        ratio = ratio, required = min_aa
+        label = label,
+        fg = fg,
+        bg = check_bg,
+        ratio = ratio,
+        required = min_aa
       )
     }
   }
@@ -1058,11 +1160,13 @@ audit_all_themes <- function(path = THEMES_JSON) {
 
   cli_h1("Summary")
   n_total <- length(names(themes$themes))
-  n_pass  <- n_total - length(all_issues)
+  n_pass <- n_total - length(all_issues)
   cli_alert_info("{n_pass}/{n_total} themes pass all WCAG AA checks.")
 
   if (length(all_issues) > 0) {
-    cli_alert_warning("Themes with issues: {paste(names(all_issues), collapse = ', ')}")
+    cli_alert_warning(
+      "Themes with issues: {paste(names(all_issues), collapse = ', ')}"
+    )
   }
 
   invisible(all_issues)
@@ -1120,7 +1224,8 @@ generate_theme_css <- function(theme_name, path = THEMES_JSON) {
   # For dark themes, we need to also paint the wider content container
   # and handle the title block which lives outside <main>
   dark_extras <- if (dark) {
-    glue('
+    glue(
+      '
   /* Dark theme: extend background to full content area */
   #quarto-content {{
     background-color: {colors$background};
@@ -1150,10 +1255,12 @@ generate_theme_css <- function(theme_name, path = THEMES_JSON) {
   }}
   #quarto-margin-sidebar a {{
     color: var(--cb-link);
-  }}')
+  }}'
+    )
   } else {
     # Light themes: just style the title block accent
-    glue('
+    glue(
+      '
   .quarto-title-block {{
     border-top: 4px solid var(--cb-primary);
     padding-top: 0.5rem;
@@ -1163,10 +1270,12 @@ generate_theme_css <- function(theme_name, path = THEMES_JSON) {
   }}
   .quarto-title-block .description {{
     color: var(--cb-text-muted);
-  }}')
+  }}'
+    )
   }
 
-  glue('
+  glue(
+    '
 <style>
   /* Chemist\'s Bench: {theme$name} */
   /* {theme$mood} */
@@ -1270,7 +1379,8 @@ generate_theme_css <- function(theme_name, path = THEMES_JSON) {
 
   /* --- Title block + dark/light extras --- */
   {dark_extras}
-</style>')
+</style>'
+  )
 }
 
 #' Generate a YAML-compatible include-in-header string for a Quarto post
@@ -1290,7 +1400,9 @@ generate_theme_include <- function(
 ) {
   css <- generate_theme_css(theme_name, path = path)
 
-  if (is.null(output_path)) return(css)
+  if (is.null(output_path)) {
+    return(css)
+  }
 
   writeLines(css, output_path)
   cli_alert_success("Wrote theme CSS to {.file {output_path}}")
@@ -1353,7 +1465,11 @@ generate_theme_yaml <- function(
 #' @param theme_name Character. Theme id
 #' @param heading_hex Character or NULL. Explicit heading hex, or NULL to auto-compute
 #' @param path Path to themes JSON
-set_theme_heading <- function(theme_name, heading_hex = NULL, path = THEMES_JSON) {
+set_theme_heading <- function(
+  theme_name,
+  heading_hex = NULL,
+  path = THEMES_JSON
+) {
   themes <- load_themes(path)
 
   if (is.null(themes$themes[[theme_name]])) {
@@ -1367,7 +1483,12 @@ set_theme_heading <- function(theme_name, heading_hex = NULL, path = THEMES_JSON
     # Auto-compute: for dark bg use primary lightened, for light bg use primary
     if (is_dark_theme(bg)) {
       # Use secondary or primary — whichever has better contrast
-      candidates <- c(colors$secondary, colors$primary, colors$accent, "#f0f0f0")
+      candidates <- c(
+        colors$secondary,
+        colors$primary,
+        colors$accent,
+        "#f0f0f0"
+      )
       ratios <- sapply(candidates, function(c) contrast_ratio(c, bg))
       heading_hex <- candidates[which.max(ratios)]
       cli_alert_info(
@@ -1394,7 +1515,9 @@ set_theme_heading <- function(theme_name, heading_hex = NULL, path = THEMES_JSON
 
   themes$themes[[theme_name]]$colors$heading <- heading_hex
   write_json(themes, path, pretty = TRUE, auto_unbox = TRUE)
-  cli_alert_success("Set heading for {.val {theme_name}} to {.val {heading_hex}}")
+  cli_alert_success(
+    "Set heading for {.val {theme_name}} to {.val {heading_hex}}"
+  )
 
   invisible(heading_hex)
 }
@@ -1412,7 +1535,9 @@ populate_all_headings <- function(path = THEMES_JSON) {
   for (name in names(themes$themes)) {
     t <- themes$themes[[name]]
     if (!is.null(t$colors$heading)) {
-      cli_alert_info("{.val {name}}: already has heading {.val {t$colors$heading}}")
+      cli_alert_info(
+        "{.val {name}}: already has heading {.val {t$colors$heading}}"
+      )
       next
     }
     set_theme_heading(name, path = path)
