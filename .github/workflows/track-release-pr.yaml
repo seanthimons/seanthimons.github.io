@@ -28,7 +28,7 @@ concurrency:
 jobs:
   track:
     name: Track release PR
-    uses: seanthimons/baseline/.github/workflows/track-release-pr.yaml@0361db90d5b630dc8d204fb83cc5d17b8925a348 # v2.3.1
+    uses: seanthimons/baseline/.github/workflows/track-release-pr.yaml@3ff5c70279f8801422b6ad298b0e500e7e9f0ffd # v2.5.0
     with:
       upstream: seanthimons/baseline
       pin-type: workflow-sha
